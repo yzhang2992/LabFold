@@ -4,7 +4,9 @@
 
 ## 中文
 
-首页按六个分区组织，搜索可直达具体工具。数据与统计支持清洗、检验、建模和表格，一次导入即可切换到科研绘图。实验图像支持在原图标注、组图和按坐标轴取点。科学计算收纳学科计算器、化学与方程。写作与学习包含引用、报告、成绩和编程。我的空间集中管理项目、笔记、计时、收藏和历史。
+[有机光谱](https://yzhang2992.github.io/LabFold/#spectra) 支持 IR、氢谱、碳谱、MS、UV–Vis、Raman。选择连续 XY、峰表或图片/PDF。图片请确认绘图区及左右线性刻度，点击添加峰、拖动标签、点表格行编辑。连续谱使用局部突出度，积分可能重叠。切换谱种后可到候选物对照查看 18 种教学化合物的特征区间。仅供筛查，无法确认身份。当前光谱仅在页面内存中，刷新前请导出。
+
+首页按七个分区组织，搜索可直达具体工具。数据与统计支持清洗、检验、建模和表格，一次导入即可切换到科研绘图。实验图像支持在原图标注、组图和按坐标轴取点。科学计算收纳学科计算器、化学与方程。写作与学习包含引用、报告、成绩和编程。我的空间集中管理项目、笔记、计时、收藏和历史。
 
 [统计](https://yzhang2992.github.io/LabFold/#stats) · [绘图](https://yzhang2992.github.io/LabFold/#graph) · [图片排版](https://yzhang2992.github.io/LabFold/#panels) · [取点](https://yzhang2992.github.io/LabFold/#digitize)
 
@@ -56,7 +58,9 @@ LabFold 是面向生命科学、统计学和数据科学课程的中英双语工
 
 ## English
 
-Six sections group related tools. Use search or open [Statistics](https://yzhang2992.github.io/LabFold/#stats), [Graph maker](https://yzhang2992.github.io/LabFold/#graph), [Figure panels](https://yzhang2992.github.io/LabFold/#panels) or [Digitizer](https://yzhang2992.github.io/LabFold/#digitize). Move a table between cleaning, statistics, modeling and plotting. Calculators, chemistry and equations share one section. Academic tools cover citations, reports, grades and code. Workspace groups projects, notes, timers, favorites and history.
+[Organic spectra](https://yzhang2992.github.io/LabFold/#spectra) covers IR, proton and carbon NMR, MS, UV–Vis and Raman. Choose an XY trace, peak list or image/PDF. Confirm image bounds and linear X endpoints. Click to add peaks, drag labels and select table rows to edit. Peak picking uses local prominence. Areas can overlap. Switch modes to compare spectra against 18 illustrative compound profiles. These are teaching hypotheses only. Export before reloading the page.
+
+Seven sections group related tools. Use search or open [Statistics](https://yzhang2992.github.io/LabFold/#stats), [Graph maker](https://yzhang2992.github.io/LabFold/#graph), [Figure panels](https://yzhang2992.github.io/LabFold/#panels) or [Digitizer](https://yzhang2992.github.io/LabFold/#digitize). Move a table between cleaning, statistics, modeling and plotting. Calculators, chemistry and equations share one section. Academic tools cover citations, reports, grades and code. Workspace groups projects, notes, timers, favorites and history.
 
 Use column headers in row one. Stacked files must have matching headers. Previews show up to 500 rows. Check assumptions before interpreting tests, fitted curves or feature rankings. Projects stay in the current browser. Panel project JSON includes image data. Keep timers open. DOI lookup sends the requested DOI to Crossref. Check citation drafts manually. Optional online Python and R consoles load third-party runtimes and may be blocked by browser settings. Avoid entering sensitive data.
 
@@ -115,3 +119,8 @@ Calculations and spreadsheet parsing run in your browser. LabFold has no account
 | [units.js](units.js) | 单位表、选择器与换算器 | Unit definitions, selectors, and conversion |
 | [app.js](app.js) | 界面交互、反求与文件导入导出 | Interface, numerical solver, and file import/export |
 | [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) | 第三方库许可说明 | Licenses for math.js, jStat, Lucide, and SheetJS |
+
+
+### 光谱参考 · Spectroscopy references
+
+[IR](https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_%28OpenStax%29/12%253A_Structure_Determination_-_Mass_Spectrometry_and_Infrared_Spectroscopy/12.07%253A_Interpreting_Infrared_Spectra) · [NMR](https://www.columbia.edu/itc/chemistry/chem-c1403/lectures/Fall2005/C1403_Lecture25_IR%26NMR.pdf) · [Isotopes](https://pml.nist.gov/cgi-bin/Compositions/stand_alone.pl?ascii=ascii) · [Raman](https://mcf.tamu.edu/wp-content/uploads/2016/06/Raman_bands.pdf) · [MS](https://alpha.chem.umb.edu/chemistry/ch351/files/Overheads/Mass_Spectrometry.pdf)

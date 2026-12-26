@@ -3,11 +3,15 @@ const groups=[
  ['analysis','数据与统计|Data & statistics','chart-no-axes-combined','清洗、检验、建模|Clean, test, model',['stats','clean','models','curve','table']],
  ['graph','科研绘图|Scientific graphs','chart-spline','图表、拟合与误差棒|Charts, fits & error bars',['graph','kinetics']],
  ['images','实验图像|Image tools','images','凝胶、组图、取点|Gels, panels & digitizing',['gel','panels','digitize']],
+ ['organic','有机化学|Organic chemistry','atom','识峰、联合分析与结构|Peaks, comparison & structures',['spectra','identify','ochem']],
  ['calc','科学计算|Calculators','calculator','学科工具和公式|Tools & formulas',['calc','chem','equations','book']],
  ['study','写作与学习|Academic tools','graduation-cap','引用、报告与成绩|Citations, reports & grades',['cite','report','grades','code']],
  ['projects','我的空间|Workspace','folder-open','项目、记录与计时|Projects, notes & timers',['projects','notes','timer','fav','history']]
 ]
 const routes={
+spectra:['光谱分析|Spectra','organic chemistry ochem IR FTIR H NMR 13C MS Raman UV vis peak 有机化学 光谱 识峰 红外 核磁 质谱 拉曼'],
+identify:['候选物对照|Candidates','unknown compound identifier structure 未知化合物 联合分析'],
+ochem:['有机化学工具|Ochem toolkit','DBE isotope exact mass formula SMILES splitting stereochemistry reference 裂分 分子式 同位素 立体化学'],
 stats:['统计分析|Statistics','t-test ANOVA SEM SD CI Welch paired Tukey significance normality test selector 显著性 检验 标准差 误差 样本 Results interpreter'],
 clean:['数据处理|Data cleaning','EDA pivot merge split excel csv json missing blank duplicate filter 数据清洗 缺失 数据透视 合并'],
 models:['模型分析|Models','PCA k-means ROC confusion matrix regression cross-validation feature importance 分类 聚类 回归 混淆矩阵'],
