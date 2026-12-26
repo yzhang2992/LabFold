@@ -1,0 +1,38 @@
+body:has(.gelApp) .hero,body:has(.gelApp) #filters{display:none}
+.gelTop,.gelBar,.gelBottom,.gelChecks{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gelTop{justify-content:space-between;margin-bottom:22px}
+.gelTop h1{font-size:29px;margin-bottom:4px;letter-spacing:0}
+.gelLayout{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:20px;align-items:start}
+.gelLeft,.gelLayout aside section{background:var(--paper);border-radius:17px;border:1px solid var(--line);overflow:hidden}
+.gelLayout aside section{padding:18px;margin-bottom:14px}
+.gelLayout aside h2{font-size:18px;margin-bottom:12px}
+.gelLayout aside h2 svg{color:var(--blue)}
+.gelBar,.gelBottom,.gelChecks{padding:14px 17px}
+.gelBottom{color:var(--sub);font-size:14px}
+.gelBottom strong{max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.gelBottom select{width:auto;margin:0 0 0 auto;font-size:14px}
+.gelBar button{padding:8px 11px}
+.gelBar button[aria-pressed=true]{background:var(--soft);color:var(--blue);border-color:var(--blue)}
+#gel-undo{margin-left:auto}
+#gel-stage{background:#101a30;overflow:auto;max-height:70vh;min-height:120px}
+#gel-stage.dropping{outline:3px dashed #31dbb1;outline-offset:-4px}
+#gel-view{display:block;touch-action:none;user-select:none}
+#gel-help{padding:0 17px}
+.gelChecks{gap:16px}
+.gelChecks input{width:auto;margin:0 8px 0 0;accent-color:var(--blue)}
+.gelLayout aside label{margin:13px 0 0;color:var(--sub)}
+.gelLayout aside button,.gelLayout aside input{margin-top:10px;width:100%;accent-color:var(--blue)}
+.gelLayout aside input:not([type=range]){border:1px solid var(--line);padding:8px;background:var(--paper);color:var(--ink);border-radius:8px;font-size:16px;min-width:0}
+.gelEdit{display:grid;grid-template-columns:1fr 42px;gap:0 8px;align-items:end}
+.gelEdit label{grid-column:1/-1}
+#gel-color{height:40px;padding:3px;cursor:pointer}
+#gel-delete{color:#df5148}
+#gel-count{color:var(--blue);display:block;font-size:15px}
+#gel-size,#gel-status{margin-top:6px}
+.gelNote{font-size:14px;color:var(--sub);padding:12px 0}
+.gelApp button:disabled{cursor:default}
+html[lang=zh-Hans] header>div{flex-wrap:wrap;height:auto;padding-top:12px}
+html[lang=zh-Hans] nav{order:3;width:100%;justify-content:space-between;height:48px;overflow:auto}
+@media(max-width:1100px){header>div{flex-wrap:wrap;height:auto;padding-top:12px}nav{order:3;width:100%;justify-content:space-between;height:48px;overflow:auto}}
+@media(max-width:900px){.gelLayout{grid-template-columns:1fr;gap:12px}.gelLayout aside{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.gelTop{gap:0;margin-bottom:5px}}
+@media(max-width:620px){.gelLayout aside{display:block}.gelBar{gap:6px;padding:10px}.gelBar button{padding:8px;font-size:13px}.gelBar button[aria-pressed] svg{display:none}.gelTop h1{font-size:22px}.gelLeft{border-radius:12px}.gelBottom{padding:10px}.gelChecks{gap:6px}#gel-undo{margin-left:0}}

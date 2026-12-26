@@ -1,10 +1,16 @@
 # LabFold · 科学计算工具箱 · Scientific Toolkit
 
-[打开网站 · Open LabFold](https://yzhang2992.github.io/LabFold/) · [单位换算 · Unit converter](https://yzhang2992.github.io/LabFold/#tool-195) · [中文](#中文) · [English](#english)
+[打开网站 · Open LabFold](https://yzhang2992.github.io/LabFold/) · [单位换算 · Unit converter](https://yzhang2992.github.io/LabFold/#tool-195) · [凝胶标注 · Gel annotation](https://yzhang2992.github.io/LabFold/#gel) · [中文](#中文) · [English](#english)
 
 ## 中文
 
 LabFold 是面向生命科学、统计学和数据科学课程的中英双语工具箱。你可以用中文或英文搜索公式，切换输入和输出单位，或将表格数据导入支持批量分析的工具。点击网站右上角的 **EN** 即可切换到英文。
+
+### 凝胶图像标注
+
+打开[凝胶标注](https://yzhang2992.github.io/LabFold/#gel)，选择 PNG、JPG 或 WebP 文件，也可以先试用模拟图。照片只在当前标签页内处理。刷新后会清除图片和标注。
+
+识别器根据局部亮度差异生成候选标记，泳道从左到右编号，每个泳道中的条带从上到下编号。自动初稿未经真实凝胶数据集验证。请对照原图检查弱带、拖尾和相邻条带，手动补充或删除标记。拖动框体移动，拖动边缘调整尺寸，选中后可改名和换色。PNG 导出保留原图和标注，另加编号边距。放大倍率不会提高原图的实际分辨能力。
 
 ### 试一试溶液稀释
 
@@ -39,6 +45,12 @@ LabFold 是面向生命科学、统计学和数据科学课程的中英双语工
 ## English
 
 LabFold is a bilingual toolkit for life science, statistics, and data science courses. Search in English or Chinese, select input and output units, or import spreadsheet columns into tools that support batch analysis. Use the language button in the upper-right corner to switch languages.
+
+### Gel image annotation
+
+Open [Gel annotation](https://yzhang2992.github.io/LabFold/#gel) and choose a PNG, JPG or WebP image, or try the synthetic demo. The image stays in the current browser tab. Reloading clears the image and annotations.
+
+Local contrast detection proposes lanes from left to right and bands from top to bottom within each lane. The detector has not been validated on a real gel dataset. Check the draft against the original, especially faint, smeared or adjacent marks. Drag boxes to reposition them or drag edges to resize. Select a mark to change its label or color, add missing marks, or delete incorrect ones. PNG exports include the image, overlays and label margins. Upscaling does not restore missing detail.
 
 ### Try a dilution calculation
 
@@ -76,6 +88,7 @@ Calculations and spreadsheet parsing run in your browser. LabFold has no account
 | --- | --- | --- |
 | [index.html](index.html) · [style.css](style.css) | 页面结构与样式 | Page layout and styling |
 | [tools.js](tools.js) | 公式、统计分析与学习模板 | Formulas, statistical analysis, and guides |
+| [gel.js](gel.js) · [gel.css](gel.css) | 凝胶标注与 PNG 导出 | Gel annotation and PNG export |
 | [units.js](units.js) | 单位表、选择器与换算器 | Unit definitions, selectors, and conversion |
 | [app.js](app.js) | 界面交互、反求与文件导入导出 | Interface, numerical solver, and file import/export |
 | [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) | 第三方库许可说明 | Licenses for math.js, jStat, Lucide, and SheetJS |
