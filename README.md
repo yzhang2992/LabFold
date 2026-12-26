@@ -6,11 +6,17 @@
 
 LabFold 是面向生命科学、统计学和数据科学课程的中英双语工具箱。你可以用中文或英文搜索公式，切换输入和输出单位，或将表格数据导入支持批量分析的工具。点击网站右上角的 **EN** 即可切换到英文。
 
+### 标准曲线与批量反算
+
+[标准曲线](https://yzhang2992.github.io/LabFold/#curve)使用带截距的线性最小二乘法。标准点按浓度、读数两列输入，重复测量分行填写。样品区可以每行只填一个读数，或依次输入样品名、读数和稀释倍数。可直接从 Excel 复制，也可分别导入 CSV 或 Excel 首张表。请先统一浓度单位，单位栏只设置图表与结果的标签。
+
+拟合 y = mx + b 后，稀释后浓度为 (y − b) / m，原样浓度再乘以稀释倍数。超出标准范围的结果会标为外推。检查数据是否适用线性模型，不能仅凭 R² 判断。可导出 2400 × 1600 PNG 及含原始数据、残差和计算结果的 Excel 文件。
+
 ### 凝胶图像标注
 
-打开[凝胶标注](https://yzhang2992.github.io/LabFold/#gel)，选择 PNG、JPG 或 WebP 文件，也可以先试用模拟图。照片只在当前标签页内处理。刷新后会清除图片和标注。
+打开[凝胶标注](https://yzhang2992.github.io/LabFold/#gel)，选择 PNG、JPG 或 WebP 文件。照片只在当前标签页内处理。刷新后会清除图片和标注。
 
-识别器根据局部亮度差异生成候选标记，泳道从左到右编号，每个泳道中的条带从上到下编号。自动初稿未经真实凝胶数据集验证。请对照原图检查弱带、拖尾和相邻条带，手动补充或删除标记。拖动框体移动，拖动边缘调整尺寸，选中后可改名和换色。PNG 导出保留原图和标注，另加编号边距。放大倍率不会提高原图的实际分辨能力。
+识别器根据局部亮度差异生成候选标记，泳道从左到右编号，每个泳道中的条带从上到下编号。自动初稿未经真实凝胶数据集验证。请对照原图检查弱带、拖尾和相邻条带，手动补充或删除标记。拖动框体移动，拖动边缘调整尺寸，选中后可改名和换色。PNG 导出保留原图和标注，所有标记均在原图范围内。放大倍率不会提高原图的实际分辨能力。
 
 ### 试一试溶液稀释
 
@@ -46,11 +52,17 @@ LabFold 是面向生命科学、统计学和数据科学课程的中英双语工
 
 LabFold is a bilingual toolkit for life science, statistics, and data science courses. Search in English or Chinese, select input and output units, or import spreadsheet columns into tools that support batch analysis. Use the language button in the upper-right corner to switch languages.
 
+### Standard curve and batch calculations
+
+[Standard curve](https://yzhang2992.github.io/LabFold/#curve) fits a line with an intercept by ordinary least squares. Enter concentration and response in two columns, one row per observation. For unknowns, enter one response per row or a sample name, response and dilution factor. Paste from Excel or import the first worksheet or CSV separately for each section. Convert concentrations to a consistent unit first. The unit field only controls labels.
+
+For y = mx + b, the diluted concentration is (y − b) / m. Multiply by the dilution factor for the original sample concentration. Predictions outside the standard range are flagged. Check linearity separately from R². Export a 2400 × 1600 PNG or an Excel workbook with the data, residuals and results.
+
 ### Gel image annotation
 
-Open [Gel annotation](https://yzhang2992.github.io/LabFold/#gel) and choose a PNG, JPG or WebP image, or try the synthetic demo. The image stays in the current browser tab. Reloading clears the image and annotations.
+Open [Gel annotation](https://yzhang2992.github.io/LabFold/#gel) and choose a PNG, JPG or WebP image. The image stays in the current browser tab. Reloading clears the image and annotations.
 
-Local contrast detection proposes lanes from left to right and bands from top to bottom within each lane. The detector has not been validated on a real gel dataset. Check the draft against the original, especially faint, smeared or adjacent marks. Drag boxes to reposition them or drag edges to resize. Select a mark to change its label or color, add missing marks, or delete incorrect ones. PNG exports include the image, overlays and label margins. Upscaling does not restore missing detail.
+Local contrast detection proposes lanes from left to right and bands from top to bottom within each lane. The detector has not been validated on a real gel dataset. Check the draft against the original, especially faint, smeared or adjacent marks. Drag boxes to reposition them or drag edges to resize. Select a mark to change its label or color, add missing marks, or delete incorrect ones. PNG exports include only the original frame and annotations. Upscaling does not restore missing detail.
 
 ### Try a dilution calculation
 
@@ -88,6 +100,7 @@ Calculations and spreadsheet parsing run in your browser. LabFold has no account
 | --- | --- | --- |
 | [index.html](index.html) · [style.css](style.css) | 页面结构与样式 | Page layout and styling |
 | [tools.js](tools.js) | 公式、统计分析与学习模板 | Formulas, statistical analysis, and guides |
+| [curve.js](curve.js) | 标准曲线与批量反算 | Standard curve and inverse prediction |
 | [gel.js](gel.js) · [gel.css](gel.css) | 凝胶标注与 PNG 导出 | Gel annotation and PNG export |
 | [units.js](units.js) | 单位表、选择器与换算器 | Unit definitions, selectors, and conversion |
 | [app.js](app.js) | 界面交互、反求与文件导入导出 | Interface, numerical solver, and file import/export |

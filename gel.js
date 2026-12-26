@@ -61,24 +61,8 @@ function findGelMarks(pixels,w,h,polarity,sensitivity){
 const gel=(()=>{
 const palette=['#44e2fa','#f5bc52','#a697ff','#54efb2','#ff83ac','#99d5ff']
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})
-let src,W,H,lanes=[],sel,drag,undo=[],redo=[],mode='edit',opacity='auto',sense=50,show=true,showIds=true,zoom=1,scale=1,name='',example=true,detected=1,dirty=false,serial=0
-const G=s=>$('gel-'+s),pad=()=>Math.ceil(Math.max(20,W*.05)),headerH=()=>Math.ceil(Math.max(28,W*.058))
-function sample(){
- let c=canvas(1440,880),ctx=c.getContext('2d'),im=ctx.createImageData(c.width,c.height),seed=1382
- const rand=()=>((seed=seed*16807%2147483647)/2147483647)
- for(let i=0;i<im.data.length;i+=4){
-  let v=8+rand()*15+(i/im.data.length)*11
-  im.data.set([v,v+3,v+9,255],i)
- }
- ctx.putImageData(im,0,0)
- let rows=[[100,173,247,330,414,528,656,775],[178,419,647],[162,312,535,747],[206,370,602],[126,345,540,745],[164,366,662],[252,491,712],[105,222,429,592,738]]
- rows.forEach((bands,j)=>bands.forEach(y=>{
-  let x=136+j*167,w=108+rand()*14
-  ctx.fillStyle='rgba(242,250,255,'+(.38+.56*rand())+')'
-  ctx.filter='blur(5px)';ctx.fillRect(x-w/2,y,w,12+rand()*9)
- }))
- return c
-}
+let src,W,H,lanes=[],sel,drag,undo=[],redo=[],mode='edit',opacity='auto',sense=50,show=true,showIds=true,zoom=1,scale=1,name='',detected=1,dirty=false,serial=0
+const G=s=>$('gel-'+s),pad=()=>0,headerH=()=>0
 function remember(){
  undo.push({lanes:JSON.stringify(lanes),dirty});if(undo.length>40)undo.shift();redo=[];dirty=true
 }
@@ -95,8 +79,8 @@ function detect(replace=false){
  lanes=res.lanes.map(l=>({x:l.x*W/w,w:l.w*W/w,bands:l.bands.map(b=>({x:b.x*W/w,w:b.w*W/w,y:b.y*H/h,h:b.h*H/h}))}))
  sel=null;dirty=false;show=true;mode='edit';refresh()
 }
-function setSource(image,label,demo){
- src=image;W=image.naturalWidth||image.width;H=image.naturalHeight||image.height;name=label;example=demo
+function setSource(image,label){
+ src=image;W=image.naturalWidth||image.width;H=image.naturalHeight||image.height;name=label
  undo=[];redo=[];drag=null;zoom=1;scale=1;opacity='auto';sense=50;showIds=true;detect();renderGel()
 }
 async function load(file){
@@ -105,9 +89,9 @@ async function load(file){
  const id=++serial,url=URL.createObjectURL(file)
  try{
   const image=new Image();image.src=url;await image.decode()
-  if(id!==serial)return
+  if(id!==serial||page!=='gel')return
   if(image.naturalWidth<32||image.naturalHeight<32||image.naturalWidth*image.naturalHeight>48000000||Math.max(image.naturalWidth,image.naturalHeight)>15500)throw Error()
-  setSource(image,file.name,false)
+  setSource(image,file.name)
  }catch{alert(L('请选择可读取的 PNG、JPG 或 WebP，至少 32 × 32 像素，最多 4800 万像素。','Choose a readable PNG, JPG or WebP, at least 32 × 32 and up to 48 megapixels.'))}
  finally{URL.revokeObjectURL(url)}
 }
@@ -116,7 +100,7 @@ function sort(){
 }
 function drawGel(c,exporting=false){
  const top=headerH(),margin=pad(),ctx=c.getContext('2d')
- ctx.save();ctx.scale(c.width/(W+2*margin),c.height/(H+top));ctx.fillStyle='#101a30';ctx.fillRect(0,0,W+2*margin,H+top)
+ ctx.save();ctx.scale(c.width/(W+2*margin),c.height/(H+top));ctx.clearRect(0,0,W,H)
  ctx.translate(margin,top);ctx.drawImage(src,0,0,W,H)
  if(show||exporting){
   let pen=Math.max(.7,W/620),font=Math.max(7,Math.min(W*.022,...lanes.map(l=>l.w*.4)))
@@ -124,7 +108,9 @@ function drawGel(c,exporting=false){
   lanes.forEach((l,i)=>{
    const color=l.color||palette[i%palette.length]
    ctx.fillStyle=color;ctx.font='bold '+font+'px Arial'
-   ctx.fillText(l.label||String(i+1),l.x+l.w/2,-top/2,Math.max(l.w,10))
+   const cap=l.label||String(i+1),tw=Math.min(ctx.measureText(cap).width+font*.5,l.w),cx=l.x+l.w/2
+   ctx.fillStyle='#101a30';ctx.fillRect(cx-tw/2,0,tw,font*1.36);ctx.fillStyle=color
+   ctx.fillText(cap,cx,font*.68,tw*.92)
    ctx.strokeStyle=color;ctx.lineWidth=pen*.8;ctx.setLineDash([pen*3,pen*2]);ctx.globalAlpha=.75
    ctx.strokeRect(l.x,0,l.w,H);ctx.setLineDash([]);ctx.globalAlpha=1
    l.bands.forEach((b,j)=>{
@@ -134,8 +120,8 @@ function drawGel(c,exporting=false){
     if(showIds){
      const size=Math.max(5,Math.min(font*.73,b.h*1.2)),str=b.label||String(j+1)
      ctx.font='bold '+size+'px Arial'
-     let tw=Math.min(ctx.measureText(str).width+size*.5,Math.max(margin*.95,8))
-     let x=b.x+b.w+tw/2+pen
+     let tw=Math.min(ctx.measureText(str).width+size*.5,Math.max(W*.044,8))
+     let x=Math.min(W-tw/2,b.x+b.w+tw/2+pen)
      ctx.fillStyle='#101a30';ctx.fillRect(x-tw/2,b.y+b.h/2-size*.62,tw,size*1.24)
      ctx.fillStyle=col;ctx.fillText(str,x,b.y+b.h/2,tw*.92)
     }
@@ -254,29 +240,36 @@ function download(){
   c.toBlob(blob=>{
    if(!blob){alert(L('导出失败，请降低倍率。','Export failed. Try a lower scale.'));return}
    let url=URL.createObjectURL(blob),a=document.createElement('a')
-   a.href=url;a.download=(example?'LabFold-demo':name.replace(/\.[^.]+$/,''))+'-annotated.png';a.click()
+   a.href=url;a.download=name.replace(/\.[^.]+$/,'')+'-annotated.png';a.click()
    setTimeout(()=>URL.revokeObjectURL(url),30000)
   },'image/png')
  }catch{alert(L('导出失败，请降低倍率。','Export failed. Try a lower scale.'))}
 }
 
 function renderGel(){
- if(!src){setSource(sample(),'',true);return}
+ if(!src){
+  $('area').innerHTML='<section class="gelApp"><div class="gelTop"><h1>'+L('凝胶图像标注','Gel annotation')+'</h1></div><div id="gel-drop" class="emptyPlot">'+I('image-up')+'<h2>'+L('拖入原始凝胶图','Drop your gel image here')+'</h2><p>PNG · JPG · WebP</p><button class="btn primary" id="gel-open">'+I('upload')+L('打开图片','Open image')+'</button><input hidden type="file" accept="image/png,image/jpeg,image/webp" id="gel-upload"><p>'+L('仅在原图上叠加可编辑标记。图片在本机处理，刷新后清除。','Editable overlays on your original image. Local processing only. Reloading clears the image.')+'</p></div></section>'
+  G('open').onclick=()=>G('upload').click()
+  G('upload').onchange=e=>{load(e.target.files[0]);e.target.value=''}
+  G('drop').ondragover=e=>e.preventDefault()
+  G('drop').ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])}
+  draw();return
+ }
  const button=(id,ic,text,primary=false)=>'<button type="button" id="gel-'+id+'" class="btn '+(primary?'primary':'')+'">'+I(ic)+text+'</button>'
  const label=(id,txt,field)=>'<label for="gel-'+id+'">'+txt+'</label>'+field
  const select=(id,options,value)=>'<select id="gel-'+id+'">'+options.map(([k,v])=>'<option value="'+k+'" '+(k==value?'selected':'')+'>'+v+'</option>').join('')+'</select>'
- $('area').innerHTML='<section class="gelApp"><div class="gelTop"><div><h1>'+L('凝胶图像标注','Gel annotation')+'</h1><small>'+L('图片仅在本机处理，刷新页面后清除。','Images stay on this device and clear on reload.')+'</small></div><div class="actions">'+button('demo','image',L('示例','Demo'))+button('pick','upload',L('打开图片','Open image'),true)+'<input id="gel-file" type="file" accept="image/png,image/jpeg,image/webp" hidden></div></div>'+
+ $('area').innerHTML='<section class="gelApp"><div class="gelTop"><div><h1>'+L('凝胶图像标注','Gel annotation')+'</h1><small>'+L('图片仅在本机处理，刷新页面后清除。','Images stay on this device and clear on reload.')+'</small></div><div class="actions">'+button('pick','upload',L('打开图片','Open image'),true)+'<input id="gel-file" type="file" accept="image/png,image/jpeg,image/webp" hidden></div></div>'+
  '<div class="gelLayout"><div class="gelLeft"><div class="gelBar">'+button('edit','mouse-pointer-2',L('选择','Select'))+button('lane','columns-3',L('加泳道','Add lane'))+button('band','rectangle-horizontal',L('加条带','Add band'))+button('undo','undo-2','')+button('redo','redo-2','')+'</div>'+
- '<div id="gel-stage"><canvas id="gel-view" aria-label="Gel image editor"></canvas></div><div class="gelBottom"><strong>'+esc(example?L('模拟示例','Synthetic demo'):name)+'</strong><span>'+W+' × '+H+' px</span>'+select('zoom',[[1,L('适应','Fit')],[1.5,'150%'],[2,'200%'],[3,'300%']],zoom)+'</div><div class="meta" id="gel-help"></div>'+
+ '<div id="gel-stage"><canvas id="gel-view" aria-label="Gel image editor"></canvas></div><div class="gelBottom"><strong>'+esc(name)+'</strong><span>'+W+' × '+H+' px</span>'+select('zoom',[[1,L('适应','Fit')],[1.5,'150%'],[2,'200%'],[3,'300%']],zoom)+'</div><div class="meta" id="gel-help"></div>'+
  '<div class="gelChecks"><label><input type="checkbox" id="gel-overlay">'+L('显示标注','Show overlay')+'</label><label><input type="checkbox" id="gel-numbers">'+L('条带编号','Band IDs')+'</label></div></div>'+
  '<aside><section><h2>'+I('scan-line')+L('自动识别','Detection')+'</h2><strong id="gel-count"></strong><small id="gel-status" role="status"></small>'+
  label('polarity',L('条带明暗','Band polarity'),select('polarity',[['auto',L('自动','Automatic')],['1',L('暗底亮带','Bright on dark')],['-1',L('亮底暗带','Dark on light')]],opacity))+
  label('sense',L('灵敏度','Sensitivity')+' · <output id="gel-level">'+sense+'</output>','<input type="range" min="0" max="100" id="gel-sense" value="'+sense+'">')+button('run','scan',L('重新识别','Detect again'))+'</section>'+
  '<section id="gel-selected" hidden><h2 id="gel-kind"></h2><div class="gelEdit">'+label('label',L('编号或名称','Label'),'<input id="gel-label" maxlength="18" autocomplete="off">')+'<input type="color" aria-label="Highlight color" id="gel-color"></div>'+button('delete','trash-2',L('删除所选','Delete selection'))+'</section>'+
  '<section><h2>'+I('download')+L('导出标注图','Export')+'</h2>'+select('scale',[[1,L('原始像素','Native resolution')],[2,'2×'],[3,'3×']],scale)+'<small id="gel-size"></small>'+button('export','download',L('下载 PNG','Save PNG'),true)+'</section></aside></div>'+
- '<div class="gelNote">'+L('仅用于图像标注。每个泳道从上到下独立编号。弱带、拖尾、倾斜和背景不均可能导致漏检或误检。导出时保留原图像素并添加标注和边距，放大不会增加原图细节。','For visual annotation only. Bands are numbered from top to bottom within each lane. Faint marks, smears, tilt and uneven backgrounds can cause errors. Exports include annotations and margins. Upscaling does not recover detail.')+'</div></section>'
+ '<div class="gelNote">'+L('仅用于图像标注。每个泳道从上到下独立编号。弱带、拖尾、倾斜和背景不均可能导致漏检或误检。导出时只在原图内叠加标注，不添加边距，放大不会增加原图细节。','For visual annotation only. Bands are numbered from top to bottom within each lane. Faint marks, smears, tilt and uneven backgrounds can cause errors. Annotations stay within the original frame. Upscaling does not recover detail.')+'</div></section>'
  G('pick').onclick=()=>G('file').click();G('file').onchange=e=>load(e.target.files[0])
- G('demo').onclick=()=>{if(!dirty||confirm(L('用示例替换当前图像？','Replace the current image with the demo?'))){serial++;setSource(sample(),'',true)}}
+
  G('stage').ondragover=e=>{e.preventDefault();G('stage').classList.add('dropping')}
  G('stage').ondragleave=()=>G('stage').classList.remove('dropping')
  G('stage').ondrop=e=>{e.preventDefault();G('stage').classList.remove('dropping');load(e.dataTransfer.files[0])}

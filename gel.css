@@ -36,3 +36,28 @@ html[lang=zh-Hans] nav{order:3;width:100%;justify-content:space-between;height:4
 @media(max-width:1100px){header>div{flex-wrap:wrap;height:auto;padding-top:12px}nav{order:3;width:100%;justify-content:space-between;height:48px;overflow:auto}}
 @media(max-width:900px){.gelLayout{grid-template-columns:1fr;gap:12px}.gelLayout aside{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.gelTop{gap:0;margin-bottom:5px}}
 @media(max-width:620px){.gelLayout aside{display:block}.gelBar{gap:6px;padding:10px}.gelBar button{padding:8px;font-size:13px}.gelBar button[aria-pressed] svg{display:none}.gelTop h1{font-size:22px}.gelLeft{border-radius:12px}.gelBottom{padding:10px}.gelChecks{gap:6px}#gel-undo{margin-left:0}}
+
+.emptyPlot{background:var(--paper);text-align:center;min-height:310px;border:2px dashed var(--line);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px;color:var(--sub)}
+.emptyPlot>svg.lucide{width:48px;height:48px;color:var(--blue)}
+.emptyPlot p{margin:0;font-size:14px;max-width:580px}
+.cvLayout{display:grid;grid-template-columns:minmax(320px,36%) minmax(0,1fr);gap:20px;align-items:start}
+.cvPanel{min-width:0;background:var(--paper);padding:20px;border:1px solid var(--line);border-radius:16px}
+.cvPair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cvGroup{margin:18px 0 12px}
+.cvGroup small{margin:6px 0}
+.cvGroup textarea{font-family:Consolas,monospace;min-height:115px;tab-size:8;line-height:1.4}
+.cvLoad{position:relative;color:var(--blue);display:flex;align-items:center;gap:5px;overflow:hidden}
+.cvLoad input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+#cv-run{margin:16px 0 6px;width:100%}
+#cv-chart{margin:16px 0}
+#cv-chart canvas{display:block;width:100%;border-radius:8px}
+#cv-summary:not(:empty){padding:12px 14px;background:var(--soft);border-radius:9px;overflow-wrap:anywhere;margin-bottom:12px}
+.cvToggle input{width:auto;margin:0 8px 0 0;accent-color:var(--blue)}
+.cvScroll{overflow:auto;max-height:420px}
+.cvScroll table{border-collapse:collapse;width:100%;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
+.cvScroll th,.cvScroll td{border-bottom:1px solid var(--line);padding:10px 8px}
+.cvScroll th{position:sticky;top:0;background:var(--soft)}
+.cvScroll .outside{color:#c96727;font-weight:600}
+@media(max-width:900px){.cvLayout{grid-template-columns:1fr}.cvPanel{padding:14px}}
+@media(max-width:1210px){header>div{flex-wrap:wrap;height:auto;padding-top:12px}nav{order:3;width:100%;justify-content:space-between;height:48px;overflow:auto}}
+
