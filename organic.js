@@ -66,12 +66,12 @@ function detect(s){
  }
  s.marks=hits
 }
-const label=(s,p)=>p.label||(axisUnit(s)==='px'?'—':explain(s.kind,p.x))
+const label=(s,p)=>p.label||((s.timePlot||axisUnit(s)==='px'||s.img&&axisUnit(s)!==unit(s.kind))?'—':explain(s.kind,p.x))
 function rows(s){
  let high=max(s.marks.map(p=>p.y))
- return [['#',axisUnit(s),s.img?'Y (%)':'Y','ΔX½ ≈','Area ≈','Assignment',''],...s.marks.map((p,i)=>[i+1,p.x,p.y,p.width,p.area,label(s,p),p.y===high?({MS:'Base peak (observed)',UV:'λmax (observed)'})[s.kind]||'':''])]
+ return [['#',axisUnit(s),s.img?'Y ('+(s.yCal?s.yUnit||'?':'%')+')':'Y','ΔX½ ≈','Area ≈','Assignment',''],...s.marks.map((p,i)=>[i+1,p.x,p.y,p.width,p.area,label(s,p),p.y===high?({MS:'Base peak (observed)',UV:'λmax (observed)'})[s.kind]||'':''])]
 }
-const axisUnit=s=>s.img&&(s.left===''||s.right==='')?'px':unit(s.kind)
+const axisUnit=s=>s.img&&(s.left===''||s.right==='')?'px':s.img?s.xUnit||'?':unit(s.kind)
 const accepts='.csv,.tsv,.txt,.dat,.xy,.asc,.xlsx,.xls,.pdf,image/png,image/jpeg,image/webp'
 function columns(raw){
  const lines=raw.replace(/^\uFEFF/,'').split(/\r\n?|\n/).map(x=>x.trimEnd()).filter(x=>x.trim()&&!/^\s*[#%]/.test(x))
@@ -165,7 +165,7 @@ function profile(s,d,w,h){
  for(let j=2;j<h-2;j++){let y=s.dir==='up'?j:h-1-j;if(mask[y*w+x]){v=y;break}}
  if(v===-1&&s.kind!=='MS')continue
  let [l,r]=endpoints(s)
- pts.push([l+x/w*(r-l),v===-1?0:(1-v/h)*100])
+ pts.push([l+x/w*(r-l),s.yCal?s.yCal[0]+(v===-1?0:1-v/h)*(s.yCal[1]-s.yCal[0]):v===-1?0:(1-v/h)*100])
  }
  return pts
 }
@@ -202,7 +202,7 @@ function drawSpec(s){
  if(img){
  g.drawImage(img,0,0)
  if(s.box.length<2||!s.ready){g.strokeStyle='#ed672f';if(s.box.length===2){let [[x,y],[u,v]]=s.box;g.strokeRect(x,y,u-x,v-y)}for(let [x,y] of s.box){g.fillStyle='#ed672f';g.fillRect(x-5,y-5,10,10)}return}
- ;[[l,b],[r,t]]=s.box;[x1,x2]=endpoints(s);y1=0;y2=100
+ ;[[l,b],[r,t]]=s.box;[x1,x2]=endpoints(s);[y1,y2]=s.yCal||[0,100]
  }else{
  let xx=a.map(v=>v[0]),yy=a.map(v=>v[1])
  if(other?.kind===k){xx.push(...other.data.slice(0,50000).map(v=>v[0]));yy.push(...other.data.slice(0,50000).map(v=>v[1]))}
@@ -222,7 +222,7 @@ function drawSpec(s){
  }
  g.font='bold '+fs+'px Arial'
  s.marks.forEach((p,i)=>{
- let x=X(p.x),y=Y(p.y),str=(i+1)+' · '+(p.label||(s.bonds&&axisUnit(s)!=='px'&&k!=='LC'?num(p.x)+' '+explain(k,p.x).split(' · ')[0].slice(0,18):num(p.x))),w=g.measureText(str).width+fs*.8
+ let x=X(p.x),y=Y(p.y),str=(i+1)+' · '+(p.label||(s.bonds&&!s.timePlot&&axisUnit(s)===unit(s.kind)&&k!=='LC'?num(p.x)+' '+explain(k,p.x).split(' · ')[0].slice(0,18):num(p.x))),w=g.measureText(str).width+fs*.8
  let u=Math.min(W-w/2,Math.max(w/2,x+p.dx)),v=Math.min(H-fs,Math.max(fs,y+(s.dir==='down'?1:-1)*(1.7+i%2*1.6)*fs+p.dy))
  p.pos=[x,y,u,v,w];g.strokeStyle='#cf3d46';g.lineWidth=fs/11;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();g.beginPath();g.arc(x,y,fs*.28,0,7);g.stroke()
  g.fillStyle='#fff8edee';g.fillRect(u-w/2,v-fs*.7,w,fs*1.4);g.fillStyle='#ad2434';g.fillText(str,u,v+fs*.32)
@@ -232,10 +232,10 @@ handlers.spectra=()=>{
  let s=get(),k=current,img=s.img
  $('workspaceActions').innerHTML=choice('kind',Object.entries(kinds).map(([id,title])=>[id,id==='LC'?L('色谱图','Chromatogram')+' · HPLC / GC':title]),k)
  $('studioBody').innerHTML='<div class="workgrid"><div class="panel">'+lab(L('输入','Source'),choice('ocSrc',[['trace',L('连续谱','Trace')],['list',L('峰表','Peak list')],['img',L('原图或 PDF','Image or PDF')]],img?'img':s.input))+
- (img||s.source==='img'?lab(L('PDF 页码','PDF page'),el('ocPage',s.pg||1))+file('ocIn',accepts)+(s.boxes?.length>1?lab(L('选择单张图','Select one plot'),choice('ocFrame',s.boxes.map((_,i)=>[String(i),L('图','Plot')+' '+(i+1)]),String(s.frame))):'')+note(L('检查橙框。重框时依次点击绘图区左下、右上，避开文字和轴线。两端留空可按像素识峰。输入线性刻度后重新识峰。纵轴为相对高度。','Verify orange bounds. Reset and click bottom left then top right inside axes. Exclude text. Leave both ends empty for pixels or enter linear values and rerun. Y is relative.'))+pair(lab(L('左端','Left'),el('ocL',s.left)),lab(L('右端','Right'),el('ocR',s.right)))+actions(B('ocReset',L('重新框选','Reset bounds')),B('ocColor',L('曲线取色','Pick color'))):
+ (img||s.source==='img'?lab(L('PDF 页码','PDF page'),el('ocPage',s.pg||1))+file('ocIn',accepts)+(s.boxes?.length>1?lab(L('选择单张图','Select one plot'),choice('ocFrame',s.boxes.map((_,i)=>[String(i),L('图','Plot')+' '+(i+1)]),String(s.frame))):'')+note(L('自动读取线性刻度，检查橙框。重框时依次点击绘图区左下、右上，避开文字和轴线。两端留空可按像素识峰。输入线性刻度后重新识峰。纵轴为相对高度。','Auto-reading linear axes. Verify orange bounds. Reset and click bottom left then top right inside axes. Exclude text. Leave both ends empty for pixels or enter linear values and rerun. Y is relative.'))+pair(lab(L('左端','Left'),el('ocL',s.left)),lab(L('右端','Right'),el('ocR',s.right)))+(img?pair(lab(L('下端','Bottom'),el('oy0',s.yCal?.[0]??'')),lab(L('上端','Top'),el('oy1',s.yCal?.[1]??'')))+pair(lab(L('横轴单位','X unit'),field('oxUnit',s.xUnit||'')),lab(L('纵轴单位','Y unit'),field('oyUnit',s.yUnit||'')))+B('ocrScan',L('重读刻度与峰值','Read labels again')):'')+actions(B('ocReset',L('重新框选','Reset bounds')),B('ocColor',L('曲线取色','Pick color'))):
  file('ocIn',accepts)+note('CSV · TXT · Excel · PNG · JPG · PDF')+'<div id="ocCols"></div>'+lab(unit(k)+' , Y',area('ocRaw',s.raw,L('每行一对数值','One X,Y pair per line'))))+
  (s.input==='list'&&!img?note(L('逐行保留全部输入峰，峰高用正值。','All rows retained. Use positive intensities.')):lab(L('峰方向','Direction'),choice('ocDir',[['up',L('向上','Up')],['down',L('向下','Down')]],s.dir))+pair(lab(L('突出度 %','Prominence %'),el('ocCut',s.cut)),lab(L('最小间隔','Min gap')+' <span id="ocUnit">'+axisUnit(s)+'</span>',el('ocGap',s.gap)))+lab(L('平滑窗口','Smoothing'),choice('ocSmooth',[['0','—'],['1','3'],['2','5'],['4','9']],String(s.smooth)))+lab(L('基线','Baseline'),choice('ocBase',[['none','—'],['line',L('端点直线','Endpoint line')]],s.base)))+
- actions(B('ocRun',L('识别峰','Find peaks'),true,'scan-line'),B('ocClear',L('清空本谱','Clear')))+note(L('重新分析将替换手动标记。连续谱最多保留 300 个峰。','Reanalysis replaces edits. Traces retain up to 300 peaks.'))+'</div><div class="panel"><div id="ocInfo" role="status"></div><p id="ocError" role="alert"></p><div id="ocEmpty" class="emptyPlot">'+I('chart-spline')+L('导入你的光谱','Import your spectrum')+'</div><canvas id="ocFig" style="width:100%;touch-action:none"></canvas><div id="ocResults"></div></div></div>'
+ actions(B('ocRun',L('识别峰','Find peaks'),true,'scan-line'),B('ocClear',L('清空本谱','Clear')))+note(L('重新分析将替换手动标记。连续谱最多保留 300 个峰。','Reanalysis replaces edits. Traces retain up to 300 peaks.'))+'</div><div class="panel"><div id="ocrState" role="status"></div><div id="ocInfo" role="status"></div><p id="ocError" role="alert"></p><div id="ocEmpty" class="emptyPlot">'+I('chart-spline')+L('导入你的光谱','Import your spectrum')+'</div><canvas id="ocFig" style="width:100%;touch-action:none"></canvas><div id="printed"></div><div id="ocResults"></div></div></div>'
  $('ocSrc').value=img||s.source==='img'?'img':s.input
  const refresh=()=>{handlers.spectra();draw()}
 const error=e=>{let b=$('ocError');if(b)b.textContent=e.message||String(e)}
@@ -254,23 +254,23 @@ const error=e=>{let b=$('ocError');if(b)b.textContent=e.message||String(e)}
  s.ready=false;s.data=[];s.marks=[];refresh()
  }
  $('ocClear').onclick=()=>{specs[k]=fresh(k);other=null;refresh()}
- if($('ocFrame'))$('ocFrame').onchange=e=>{s.frame=+e.target.value;s.box=s.boxes[s.frame];s.left=s.right='';s.color=null;invalid();refresh()}
+ if($('ocFrame'))$('ocFrame').onchange=e=>{clearOCR();s.frame=+e.target.value;s.box=s.boxes[s.frame];s.left=s.right='';s.color=null;invalid();refresh()}
  let pending
  if($('ocRaw'))$('ocRaw').oninput=e=>{
  s.raw=e.target.value;s.savedRaw=undefined;s.colX=s.colY=undefined;invalid()
  clearTimeout(pending);pending=setTimeout(()=>{if($('ocFig')===c&&s.raw.trim())analyze()},220)}
- for(let [id,key] of Object.entries({ocL:'left',ocR:'right',ocDir:'dir',ocCut:'cut',ocGap:'gap',ocSmooth:'smooth',ocBase:'base',ocPage:'pg'}))if($(id))$(id).oninput=e=>{s[key]=e.target.value;if(key==='left'||key==='right')invalid()}
+ for(let [id,key] of Object.entries({ocL:'left',ocR:'right',ocDir:'dir',ocCut:'cut',ocGap:'gap',ocSmooth:'smooth',ocBase:'base',ocPage:'pg'}))if($(id))$(id).oninput=e=>{s[key]=e.target.value;if(key==='left'||key==='right'){revision++;invalid()}}
  $('ocIn').onchange=async e=>{
  let f=e.target.files[0];if(!f)return
  try{
  clearTimeout(pending);status(L('读取中…','Reading…'))
  if(/\.(png|jpe?g|webp|pdf)$/i.test(f.name)){
  let pic=await loadPic(f,+s.pg||1),boxes=panels(pic)
- Object.assign(s,{img:pic,source:'img',input:'trace',boxes,frame:0,box:boxes[0],left:'',right:'',color:null,savedRaw:s.raw})
+ Object.assign(s,{ocr:null,xUnit:'',yUnit:'',yCal:null,timePlot:false,axes:null,img:pic,source:'img',input:'trace',boxes,frame:0,box:boxes[0],left:'',right:'',color:null,savedRaw:s.raw})
  }else{
  let raw=/\.xlsx?$/i.test(f.name)?await sheet(f):await f.text()
  if(s.img)s.lastPic={img:s.img,box:s.box,boxes:s.boxes,frame:s.frame,left:s.left,right:s.right,color:s.color}
- Object.assign(s,{img:null,raw,source:s.input,colX:undefined,colY:undefined,savedRaw:undefined})
+ Object.assign(s,{ocr:null,xUnit:'',yUnit:'',yCal:null,timePlot:false,img:null,raw,source:s.input,colX:undefined,colY:undefined,savedRaw:undefined})
  }
  s.marks=[];s.data=[];s.ready=false
  if(page==='spectra'&&current===k&&$('ocFig')===c)refresh()
@@ -313,15 +313,65 @@ const error=e=>{let b=$('ocError');if(b)b.textContent=e.message||String(e)}
  $('ocRun').onclick=analyze
 
  let c=$('ocFig'),drag,pick=false
+let revision=0
+ function measured(){
+ let y0=+$('oy0').value,y1=+$('oy1').value
+ s.yCal=$('oy0').value!==''&&$('oy1').value!==''&&y0!==y1?[y0,y1]:null
+ s.xUnit=$('oxUnit').value.trim();s.yUnit=$('oyUnit').value.trim()
+ }
+ function reportOCR(){
+ let v=s.ocr
+ if(!v)return
+ $('ocrState').textContent='X · '+(v.X?.[2]||0)+' / Y · '+(v.Y?.[2]||0)+' '+L('个刻度用于标定。请核对单位与小数点。','ticks used. Verify units and decimal points.')
+ if(v.shared)$('ocrState').textContent+=L(' 横轴单位沿用同图相近刻度，需确认。',' X unit inferred from a similar axis in this image. Check it.');let list=$('printed')
+ list.innerHTML='<details open><summary>'+L('原图印刷峰值','Printed peak values')+' · '+v.printed.length+'</summary>'+note(L('来自文字识别，与曲线估算分开。? 表示读数不确定。可编辑或删除，留空忽略。','OCR only, separate from trace estimates. Check values marked ?. Edit or clear to omit.'))+'<div class="ocrChips">'+v.printed.map((p,i)=>'<label>'+(i+1)+(p.conf<60?' ?':'')+field('opv'+i,p.text)+'</label>').join('')+'</div>'+actions(B('ocrCopy','CSV'),B('ocrXls','Excel'),B('ocrAdd',L('手动补录','Add value')) )+'</details>'
+ v.printed.forEach((p,i)=>$('opv'+i).oninput=e=>{p.text=e.target.value.trim();p.edited=true})
+ $('ocrAdd').onclick=()=>{v.printed.push({text:'',edited:true,conf:100});reportOCR();$('opv'+(v.printed.length-1)).focus()}
+ for(let [id,ext] of [['ocrCopy','csv'],['ocrXls','xlsx']])$(id).onclick=()=>{
+ let data=v.printed.filter(p=>p.text!==''&&numeric(p.text)).map(p=>[p.text,p.edited?'Manual':p.conf<60?'OCR - check':'OCR'])
+ exportTable([['Printed X ('+(s.xUnit||'?')+')','Source'],...data],ext,'Printed-peaks')
+ }
+ }
+ async function readLabels(){
+ if(!img||s.box.length!==2)return
+ let ticket=++revision,box=s.box
+ $('ocrState').textContent=L('正在读取刻度、单位和峰值…','Reading axes, units and printed values…')
+ $('ocrScan').disabled=true
+ try{
+ let v=Vision.interpret(await Vision.read(img,box),box)
+ if(ticket!==revision||$('ocFig')!==c||box!==s.box)return
+ if(!v.xu&&v.X&&s.axes?.xu&&Math.abs(s.axes.X[1]-v.X[1])<Math.abs(v.X[1]-v.X[0])*.01&&Math.abs(s.axes.X[0]-v.X[0])<Math.abs(v.X[1]-v.X[0])*.01){v.xu=s.axes.xu;v.shared=true}
+ if(v.xu&&v.X)s.axes={xu:v.xu,X:v.X}
+ s.ocr=v
+ if(v.X){$('ocL').value=s.left=String(v.X[0]);$('ocR').value=s.right=String(v.X[1])}
+ if(v.Y){$('oy0').value=v.Y[0];$('oy1').value=v.Y[1]}
+ $('oxUnit').value=v.xu;$('oyUnit').value=v.yu
+ if(/^(min|sec|s|ms|h)$/i.test(v.xu)){
+ $('ocDir').value=s.dir='up';s.timePlot=true
+ }
+ measured();reportOCR();analyze()
+ }catch(e){if($('ocFig')===c)$('ocrState').textContent=L('未能读取刻度，可手动标定。','OCR unavailable. Manual calibration is available.')+' '+e.message}
+ finally{if($('ocFig')===c)$('ocrScan').disabled=false}
+ }
+ function clearOCR(){
+ revision++;s.ocr=null;s.yCal=null;s.xUnit=s.yUnit='';s.timePlot=false
+ $('oy0').value=$('oy1').value=$('oxUnit').value=$('oyUnit').value='';$('printed').innerHTML=$('ocrState').textContent='';$('ocrScan').disabled=false
+ }
+ if(img){
+ $('ocrScan').onclick=readLabels
+ for(let id of ['oy0','oy1','oxUnit','oyUnit'])$(id).oninput=()=>{revision++;measured();invalid()}
+ if(s.ocr)reportOCR();else if(s.box.length===2)readLabels()
+ }
+
  if($('ocReset')){
- $('ocReset').onclick=()=>{s.box=[];s.left=s.right=$('ocL').value=$('ocR').value='';pick=false;s.color=null;invalid()}
+ $('ocReset').onclick=()=>{clearOCR();s.box=[];s.left=s.right=$('ocL').value=$('ocR').value='';pick=false;s.color=null;invalid()}
  $('ocColor').onclick=()=>{pick=true;$('ocError').textContent=L('点击曲线内部','Click a curve pixel')}
  }
  const point=e=>{let r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}
  c.onpointerdown=e=>{
  let [x,y]=point(e)
  if(pick){pick=false;invalid();s.color=Array.from(c.getContext('2d').getImageData(x,y,1,1).data).slice(0,3);$('ocError').textContent='RGB '+s.color;return}
- if(img&&s.box.length<2){s.box.push([x,y]);if(s.box.length===2){let [[a,b]]=s.box;s.box=[[Math.min(x,a),Math.max(y,b)],[Math.max(x,a),Math.min(y,b)]]}drawSpec(s);status(s.box.length===1?L('再点对角','Click the opposite corner'):L('框选完成，点击识别峰。','Bounds set. Click Find peaks.'));return}
+ if(img&&s.box.length<2){s.box.push([x,y]);if(s.box.length===2){let [[a,b]]=s.box;s.box=[[Math.min(x,a),Math.max(y,b)],[Math.max(x,a),Math.min(y,b)]];readLabels()}drawSpec(s);status(s.box.length===1?L('再点对角','Click the opposite corner'):L('框选完成，点击识别峰。','Bounds set. Click Find peaks.'));return}
  if(!s.ready)return
  if(img&&(x<s.box[0][0]||x>s.box[1][0]||y<s.box[1][1]||y>s.box[0][1])&&!s.marks.some(({pos:[a,b,u,v,w]})=>Math.abs(u-x)<w/2&&Math.abs(v-y)<Math.max(10,c.width/74)))return
  let p=s.marks.find(({pos:[a,b,u,v,w]})=>Math.abs(u-x)<w/2&&Math.abs(v-y)<Math.max(10,c.width/74))
@@ -333,13 +383,13 @@ const error=e=>{let b=$('ocError');if(b)b.textContent=e.message||String(e)}
  function results(){
  if($('ocUnit'))$('ocUnit').textContent=axisUnit(s);drawSpec(s);let out=$('ocResults');out.innerHTML='';if(!s.ready)return
  let data=rows(s)
- out.innerHTML=actions((k!=='LC'&&axisUnit(s)!=='px'?B('ocBonds',L('归属标签','Assignments')):''),B('ocPng','PNG'),B('ocPdf','PDF'),B('ocCsv','CSV'),B('ocXl','Excel'),k==='LC'||axisUnit(s)==='px'?'':'<a class="btn primary" href="#identify">'+L('联合分析','Compare spectra')+'</a>')+
+ out.innerHTML=actions((!s.timePlot&&k!=='LC'&&axisUnit(s)===unit(k)?B('ocBonds',L('归属标签','Assignments')):''),B('ocPng','PNG'),B('ocPdf','PDF'),B('ocCsv','CSV'),B('ocXl','Excel'),s.timePlot||k==='LC'||axisUnit(s)!==unit(k)?'':'<a class="btn primary" href="#identify">'+L('联合分析','Compare spectra')+'</a>')+
  note(L('点击图中位置加峰，拖动文字。点击表格行编辑或删除。半高宽与局部面积仅为估计，重叠峰可能重复积分。','Click to add peaks. Drag labels. Select a row to edit or remove. Widths and local areas are approximate and overlapping regions can be counted twice.'))+
- '<h3>'+s.marks.length+' '+L('个峰','peaks')+'</h3><div id="peakRows">'+table(data)+'</div><div id="ocEdit"></div>'+
- note(L('范围匹配仅供参考。溶剂、杂质与基线可能产生额外峰。图片 Y 为相对值。','Tentative ranges only. Solvent, impurities and background can contribute peaks. Image Y is relative.'))+
+ '<h3>'+s.marks.length+' '+L('个曲线估算峰','estimated trace peaks')+'</h3><div id="peakRows">'+table(data)+'</div><div id="ocEdit"></div>'+
+ note(L('范围匹配仅供参考。溶剂、杂质与基线可能产生额外峰。未标定的 Y 为相对值。','Tentative ranges only. Solvent, impurities and background can contribute peaks. Uncalibrated Y is relative.'))+
  (!img?actions(B('ocHold',L('固定本谱以叠加对比','Pin trace for comparison')),B('ocOff',L('取消叠加','Unpin')))+note(L('蓝色为当前数据，橙色为同类固定数据，单位需一致。','Blue is current. Orange is pinned in the same mode. Use matching units.')):'')
  if($('ocBonds'))$('ocBonds').onclick=()=>{s.bonds=!s.bonds;drawSpec(s)}
- if(axisUnit(s)!=='px'&&(k==='H'||k==='MS')){
+ if(!s.timePlot&&axisUnit(s)===unit(k)&&(k==='H'||k==='MS')){
  let a=s.marks.slice().sort((p,q)=>p.x-q.x),info=[]
  if(k==='H'){
  for(let i=0;i<a.length-1;){
@@ -400,7 +450,7 @@ let form='',mw='',tol='0.25',ion=false
 function candidates(){
  let f=form.trim()?parse(form):null
  check(mw===''||+mw>0);check(tol!==''&&+tol>=0)
- let modes=['IR','H','C','MS'].filter(k=>specs[k]?.marks.length&&axisUnit(specs[k])!=='px'&&(k!=='MS'||ion))
+ let modes=['IR','H','C','MS'].filter(k=>specs[k]?.marks.length&&!specs[k].timePlot&&axisUnit(specs[k])===unit(k)&&(k!=='MS'||ion))
  check(f||mw||modes.length,L('提供分子式、中性质量或已标记光谱。','Supply formula, neutral mass or assigned spectra.'))
  let out=[]
  for(let [n,formula,sm,...patterns] of lib){

@@ -4,6 +4,8 @@
 
 ## 中文
 
+[光谱识字](https://yzhang2992.github.io/LabFold/#spectra) 在本地读取线性刻度、单位和图中印刷峰值。刻度少、遮挡或小数点不清会产生误差，请对照原图检查。原图文字与曲线估算分别导出。[结构与命名](https://yzhang2992.github.io/LabFold/#molecule) 支持英文 IUPAC 名称、SMILES 和简单键线图描线。图像描线默认碳骨架，请修正原子、环与键级，不支持自动立体化学判定。仅点击联网按钮才会将名称或 SMILES 发往 PubChem。
+
 [物理学](https://yzhang2992.github.io/LabFold/#physics)、[生物物理](https://yzhang2992.github.io/LabFold/#biophysics) 和 [物理生物化学](https://yzhang2992.github.io/LabFold/#physchem) 共用已有的单位换算、收藏和历史记录。选择输入单位后填写数值，计算器将其折算到公式单位。角度默认弧度。反求只尝试一个正根，注意检查模型假设。
 
 [有机光谱](https://yzhang2992.github.io/LabFold/#spectra) 支持 IR、氢谱、碳谱、MS、UV–Vis、Raman。选择连续 XY、峰表或图片/PDF。HPLC 或 GC 请选择色谱图。多个绘图区可逐张选择。两端留空时仅按像素识峰，填写横轴线性刻度后重新识峰才能读取实际峰位，点击添加峰、拖动标签、点表格行编辑。连续谱使用局部突出度，积分可能重叠。切换谱种后可到候选物对照查看 18 种教学化合物的特征区间。仅供筛查，无法确认身份。当前光谱仅在页面内存中，刷新前请导出。
@@ -59,6 +61,8 @@ LabFold 是面向生命科学、统计学和数据科学课程的中英双语工
 3. 进入 **Settings → Pages**，选择 **Deploy from a branch**，设置 `main` 和 `/ (root)`，保存并等待发布完成。
 
 ## English
+
+[Spectra](https://yzhang2992.github.io/LabFold/#spectra) reads linear axes, units and printed values locally. Check decimals and overlapping text against the image. OCR values and trace estimates have separate exports. [Structures and names](https://yzhang2992.github.io/LabFold/#molecule) accepts English names, SMILES and clean skeletal diagrams. Edit the draft carbon framework to verify atom types, rings and bond orders. No automatic stereochemistry. Online buttons send only the entered name or SMILES to [PubChem](https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest).
 
 [Physics](https://yzhang2992.github.io/LabFold/#physics), [Biophysics](https://yzhang2992.github.io/LabFold/#biophysics) and [Physical biochemistry](https://yzhang2992.github.io/LabFold/#physchem) share the unit converter, favorites and history. Set input units before entering values. Equations use radians. Inverse solving seeks one positive root. Check assumptions before interpreting results.
 
