@@ -4,7 +4,13 @@
 
 ## 中文
 
-LabFold 是面向生命科学、统计学和数据科学课程的中英双语工具箱。你可以用中文或英文搜索公式，切换输入和输出单位，或将表格数据导入支持批量分析的工具。点击网站右上角的 **EN** 即可切换到英文。
+首页按六个分区组织，搜索可直达具体工具。数据与统计支持清洗、检验、建模和表格，一次导入即可切换到科研绘图。实验图像支持在原图标注、组图和按坐标轴取点。科学计算收纳学科计算器、化学与方程。写作与学习包含引用、报告、成绩和编程。我的空间集中管理项目、笔记、计时、收藏和历史。
+
+[统计](https://yzhang2992.github.io/LabFold/#stats) · [绘图](https://yzhang2992.github.io/LabFold/#graph) · [图片排版](https://yzhang2992.github.io/LabFold/#panels) · [取点](https://yzhang2992.github.io/LabFold/#digitize)
+
+数据表以首行为列名。合并时各表表头应相同。预览最多 500 行。显著性、拟合及特征排序需结合数据和模型假设核对。项目保存在当前浏览器，组图可导出含原图的 JSON 项目文件。倒计时需保持页面打开。主动查询 DOI 会将 DOI 发送给 Crossref。引用格式为草稿。Python 和 R 控制台需联网加载第三方运行环境，浏览器限制可能影响加载。请勿在其中输入敏感数据。
+
+LabFold 是面向生命科学、统计学和数据科学课程的中英双语工具箱。你可以用中文或英文搜索公式，切换输入和输出单位，或将表格数据导入支持批量分析的工具。点击网站右上角的 **English** 即可切换到英文。
 
 ### 标准曲线与批量反算
 
@@ -49,6 +55,10 @@ LabFold 是面向生命科学、统计学和数据科学课程的中英双语工
 3. 进入 **Settings → Pages**，选择 **Deploy from a branch**，设置 `main` 和 `/ (root)`，保存并等待发布完成。
 
 ## English
+
+Six sections group related tools. Use search or open [Statistics](https://yzhang2992.github.io/LabFold/#stats), [Graph maker](https://yzhang2992.github.io/LabFold/#graph), [Figure panels](https://yzhang2992.github.io/LabFold/#panels) or [Digitizer](https://yzhang2992.github.io/LabFold/#digitize). Move a table between cleaning, statistics, modeling and plotting. Calculators, chemistry and equations share one section. Academic tools cover citations, reports, grades and code. Workspace groups projects, notes, timers, favorites and history.
+
+Use column headers in row one. Stacked files must have matching headers. Previews show up to 500 rows. Check assumptions before interpreting tests, fitted curves or feature rankings. Projects stay in the current browser. Panel project JSON includes image data. Keep timers open. DOI lookup sends the requested DOI to Crossref. Check citation drafts manually. Optional online Python and R consoles load third-party runtimes and may be blocked by browser settings. Avoid entering sensitive data.
 
 LabFold is a bilingual toolkit for life science, statistics, and data science courses. Search in English or Chinese, select input and output units, or import spreadsheet columns into tools that support batch analysis. Use the language button in the upper-right corner to switch languages.
 
