@@ -14,9 +14,9 @@ LabFold 是面向生命科学、统计学和数据科学课程的中英双语工
 
 ### 凝胶图像标注
 
-打开[凝胶标注](https://yzhang2992.github.io/LabFold/#gel)，选择 PNG、JPG 或 WebP 文件。照片只在当前标签页内处理。刷新后会清除图片和标注。
+打开[凝胶标注](https://yzhang2992.github.io/LabFold/#gel)，按从左到右的顺序输入样品名和上样量，或从 Excel 粘贴两列。也可导入 CSV 或 Excel。空泳道请保留一行。选择未标注的 PNG、JPG 或 WebP 原图，页面会按泳道位置编号，并将每行数据对应到一个泳道。检测初稿未经真实凝胶数据集验证，请检查空道、弱带和相邻条带，手动修正错位。移动泳道后请再次核对样品顺序。
 
-识别器根据局部亮度差异生成候选标记，泳道从左到右编号，每个泳道中的条带从上到下编号。自动初稿未经真实凝胶数据集验证。请对照原图检查弱带、拖尾和相邻条带，手动补充或删除标记。拖动框体移动，拖动边缘调整尺寸，选中后可改名和换色。PNG 导出保留原图和标注，所有标记均在原图范围内。放大倍率不会提高原图的实际分辨能力。
+选中泳道或条带可修改标签和颜色。选中条带后，可把手填标签放在图的左侧或右侧。也可添加独立侧标，位置按距图顶的百分比填写。左右两侧的分子量及样品信息均由用户提供。图版布局为原图添加白色标签区，可调整名称角度并填写两行图注。原图布局不扩展画幅。刷新后图片和数据清除，请先导出 PNG。
 
 ### 试一试溶液稀释
 
@@ -60,9 +60,9 @@ For y = mx + b, the diluted concentration is (y − b) / m. Multiply by the dilu
 
 ### Gel image annotation
 
-Open [Gel annotation](https://yzhang2992.github.io/LabFold/#gel) and choose a PNG, JPG or WebP image. The image stays in the current browser tab. Reloading clears the image and annotations.
+Open [Gel annotation](https://yzhang2992.github.io/LabFold/#gel) and enter sample names and loads from left to right. Paste two columns or import CSV or Excel. Keep a row for each empty lane. Open an unlabeled PNG, JPG or WebP image. Lane numbers follow horizontal position and sample rows stay in order. Review the draft for missing lanes, faint bands and incorrect assignments, especially after moving a lane. Detection has not been validated on a real gel dataset.
 
-Local contrast detection proposes lanes from left to right and bands from top to bottom within each lane. The detector has not been validated on a real gel dataset. Check the draft against the original, especially faint, smeared or adjacent marks. Drag boxes to reposition them or drag edges to resize. Select a mark to change its label or color, add missing marks, or delete incorrect ones. PNG exports include only the original frame and annotations. Upscaling does not restore missing detail.
+Select lanes and bands to edit labels or colors. A band label can sit alongside the band or in either margin. Add extra side labels by specifying a percentage from the top. Supply all molecular weights and sample identities yourself. Figure mode adds white space for angled names, loads, side labels and a two-line caption. Original frame mode keeps the source dimensions. Export a PNG before reloading, which clears the data and image.
 
 ### Try a dilution calculation
 

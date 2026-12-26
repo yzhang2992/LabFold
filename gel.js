@@ -62,7 +62,132 @@ const gel=(()=>{
 const palette=['#44e2fa','#f5bc52','#a697ff','#54efb2','#ff83ac','#99d5ff']
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})
 let src,W,H,lanes=[],sel,drag,undo=[],redo=[],mode='edit',opacity='auto',sense=50,show=true,showIds=true,zoom=1,scale=1,name='',detected=1,dirty=false,serial=0
-const G=s=>$('gel-'+s),pad=()=>0,headerH=()=>0
+const G=s=>$('gel-'+s)
+let samples=[['','']],report=true,caption='',notes=[],highlight=true,angle=60
+const pad=()=>report?Math.ceil(W*.21):0
+const headerH=()=>report?Math.ceil(W*.32):0
+const footerH=()=>report&&caption.trim()?Math.ceil(W*.105):0
+const frameH=()=>H+headerH()+footerH()
+function dataPanel(){
+ return '<section class="samples"><div class="row"><h2>'+I('list-ordered')+L('泳道数据','Lane data')+'</h2><label class="cvLoad">'+I('file-up')+L('导入','Import')+'<input type="file" accept=".xlsx,.csv,.xls" id="gel-sheet"></label></div><small>'+L('按从左到右的顺序填两列，可直接粘贴 Excel。空泳道请保留一行。','Enter two columns from left to right or paste from Excel. Keep a row for each empty lane.')+'</small><div class="sampleRow sampleHead"><span>#</span><span>'+L('样品名','Sample')+'</span><span>'+L('上样量','Load')+'</span></div><div id="gel-rows"></div><div class="actions"><button class="btn" id="gel-more">'+I('plus')+L('加一行','Add row')+'</button><button class="btn" id="gel-resetData">'+L('清空表格','Clear table')+'</button></div><small id="gel-match" role="status"></small></section>'
+}
+function laneData(i){return samples[i]||['','']}
+function dataCount(){return samples.reduce((n,a,i)=>a.some(v=>v.trim())?i+1:n,0)}
+function matchMessage(){
+ if(!G('match'))return
+ let n=dataCount(),diff=src&&n>0&&n!==lanes.length
+ G('match').className=diff?'error':'meta'
+ G('match').textContent=diff?L('数据至第 '+n+' 行，检测到 '+lanes.length+' 个泳道。请先核对空道、漏检和顺序。','Data through row '+n+', '+lanes.length+' lanes. Check gaps, missing lanes and order.'):L('编号按泳道位置自动更新，样品数据按行对应。','Numbers follow lane positions. Sample rows stay in order.')
+}
+function syncRows(){
+ if(!G('rows'))return
+ const count=Math.max(samples.length,lanes.length,1)
+ G('rows').innerHTML=Array.from({length:count},(_,i)=>'<div class="sampleRow"><b>'+ (i+1)+'</b>'+laneData(i).map((v,j)=>'<input aria-label="'+(j?L('上样量','Load'):L('样品','Sample'))+' '+(i+1)+'" maxlength="50" data-row="'+i+'" data-col="'+j+'" value="'+esc(v)+'" autocomplete="off">').join('')+'<button data-remove="'+i+'" aria-label="'+L('删除行','Delete row')+' '+(i+1)+'">×</button></div>').join('')
+ matchMessage()
+}
+function putRows(rows,start=0,col=0,replace=false){
+ if(!rows.length)return
+ if(replace&&dataCount()&&!confirm(L('替换已有样品表？','Replace the sample table?')))return
+ if(replace)samples=[]
+ rows.slice(0,200-start).forEach((row,r)=>{
+  while(samples.length<=start+r)samples.push(['',''])
+  row.slice(0,2-col).forEach((value,j)=>samples[start+r][col+j]=String(value??'').trim().slice(0,50))
+ })
+ syncRows();repaint()
+}
+function bindData(){
+ syncRows()
+ G('rows').oninput=e=>{
+  let {row,col}=e.target.dataset
+  if(row===undefined)return
+  while(samples.length<=+row)samples.push(['',''])
+  samples[row][col]=e.target.value;matchMessage();repaint()
+ }
+ G('rows').onpaste=e=>{
+  let text=e.clipboardData.getData('text')
+  if(!/[\n\t,，]/.test(text))return
+  e.preventDefault()
+  putRows(text.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(r=>r.split(/[\t,，]/)),+e.target.dataset.row,+e.target.dataset.col)
+ }
+ G('rows').onclick=e=>{
+  let i=e.target.dataset.remove
+  if(i===undefined)return
+  samples.splice(+i,1);syncRows();repaint()
+ }
+ G('more').onclick=()=>{
+  if(Math.max(samples.length,lanes.length)>=200)return
+  let n=Math.max(samples.length,lanes.length,1)
+  while(samples.length<=n)samples.push(['',''])
+  syncRows();G('rows').querySelectorAll('input')[n*2].focus()
+ }
+ G('resetData').onclick=()=>{if(!dataCount()||confirm(L('清空样品名称和上样量？','Clear all sample names and loads?'))){samples=[['','']];syncRows();repaint()}}
+ G('sheet').onchange=async e=>{
+  let f=e.target.files[0];if(!f)return
+  try{
+   const wb=XLSX.read(await f.arrayBuffer()),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:'',blankrows:true})
+   if(/^(样品名?|样品名称|sample( name)?|name)$/i.test(String(rows[0]?.[0]).trim()))rows.shift()
+   if(!rows.length||rows.length>200)throw Error()
+   putRows(rows,0,0,true)
+  }catch{alert(L('请导入 1 至 200 行样品名和上样量。','Import 1–200 rows of sample names and loads.'))}
+  e.target.value=''
+ }
+}
+function reportControls(){
+ return '<section class="figOptions"><h2>'+I('type')+L('图版标签','Figure labels')+'</h2><label>'+L('布局','Layout')+'<select id="gel-format"><option value="paper">'+L('图版 · 四周留白','Figure · margins')+'</option><option value="overlay">'+L('仅原图范围','Original frame')+'</option></select></label><label>'+L('名称角度','Name angle')+'<select id="gel-angle"><option>45°</option><option>60°</option><option>90°</option></select></label><label>'+L('图注','Caption')+'<textarea id="gel-caption" rows="2" maxlength="180"></textarea></label><small>'+L('最多显示两行。两侧数值由你填写，不从图片推断。','Two caption lines. Enter side labels yourself. No values are inferred.')+'</small><div class="actions"><button class="btn" id="gel-addNote">'+I('plus')+L('侧标','Side label')+'</button></div><div id="gel-notes"></div><small>'+L('位置为距图顶百分比。也可选择条带并把标签放到左侧或右侧。','Position is a percentage from the top. You can also select a band and send its label to either side.')+'</small></section>'
+}
+function renderNotes(){
+ G('notes').innerHTML=notes.map((n,i)=>'<div class="noteRow"><select data-note="'+i+'" data-key="side" aria-label="Side"><option value="left">'+L('左','Left')+'</option><option value="right" '+(n.side==='right'?'selected':'')+'>'+L('右','Right')+'</option></select><input aria-label="Label" data-note="'+i+'" data-key="text" maxlength="50" value="'+esc(n.text)+'"><input type="number" min="0" max="100" step="0.1" aria-label="Position %" data-note="'+i+'" data-key="pos" value="'+n.pos+'"><button data-rm="'+i+'" aria-label="Delete">×</button></div>').join('')
+}
+function bindFigure(){
+ bindData()
+ G('format').value=report?'paper':'overlay'
+ G('format').onchange=e=>{report=e.target.value==='paper';refresh()}
+ G('angle').value=angle+'°';G('angle').onchange=e=>{angle=parseInt(e.target.value);repaint()}
+ G('caption').value=caption
+ G('caption').oninput=e=>{caption=e.target.value;repaint();G('size').textContent=(W+2*pad())*scale+' × '+frameH()*scale+' px'}
+ G('boxes').checked=highlight;G('boxes').onchange=e=>{highlight=e.target.checked;repaint()}
+ G('side').onchange=e=>{if(sel?.band){remember();sel.band.side=e.target.value;refresh()}}
+ G('addNote').onclick=()=>{notes.push({text:'',side:'left',pos:50});renderNotes();G('notes').querySelectorAll('[data-key=text]')[notes.length-1].focus()}
+ G('notes').oninput=e=>{
+  const {note,key}=e.target.dataset;if(key===undefined)return
+  notes[note][key]=key==='pos'?clamp(+e.target.value,0,100):e.target.value;repaint()
+ }
+ G('notes').onclick=e=>{const i=e.target.dataset.rm;if(i!==undefined){notes.splice(+i,1);renderNotes();repaint()}}
+ renderNotes()
+}
+function sideMark(ctx,side,y,text,font){
+ if(!text)return
+ const left=side==='left',x=left?0:W,dir=left?-1:1,limit=report?pad()*.87:W*.18
+ ctx.save();ctx.font=font+'px Arial';ctx.textAlign=left?'right':'left';ctx.textBaseline='middle'
+ y=clamp(y,font*.65,H-font*.65)
+ ctx.strokeStyle=ctx.fillStyle='#141c2a';ctx.lineWidth=Math.max(.7,W/780)
+ if(report){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dir*font*.42,y);ctx.stroke()
+  ctx.fillText(text,x+dir*font*.56,y,limit)
+ }else{
+  ctx.textAlign=left?'left':'right';let w=Math.min(limit,ctx.measureText(text).width)+font*.38
+  ctx.fillStyle='#ffffffdb';ctx.fillRect(left?0:W-w,y-font*.62,w,font*1.24)
+  ctx.fillStyle='#111827';ctx.fillText(text,x-dir*font*.18,y,limit)
+ }
+ ctx.restore()
+}
+function paintHeader(ctx,l,i,font){
+ const [sample,amount]=laneData(i),text=l.label||sample,mid=l.x+l.w/2
+ const n=String(i+1),s=Math.max(1,Math.min(font*1.18,l.w*.45,W*.034))
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#172033'
+ if(report){
+  ctx.font='bold '+s*.85+'px Arial';ctx.fillText(n,mid,-s*.73,l.w)
+  ctx.font=s+'px Arial';ctx.fillText(amount,mid,-s*2.05,l.w*1.1)
+  ctx.translate(mid,-s*3.05);ctx.rotate(-angle*Math.PI/180);ctx.textAlign='left'
+  ctx.fillText(text,0,0,Math.min((headerH()-s*3.8)/Math.sin(angle*Math.PI/180),(W+pad()-mid-s*.65)/Math.cos(angle*Math.PI/180)))
+ }else{
+  const labels=[n,text,amount].filter(Boolean)
+  ctx.fillStyle='#101a30e6';ctx.fillRect(l.x,0,l.w,labels.length*s*1.12)
+  ctx.fillStyle='#fff';ctx.font=s*.88+'px Arial';labels.forEach((v,j)=>ctx.fillText(v,mid,s*(.55+1.12*j),l.w*.97))
+ }
+ ctx.restore()
+}
+
 function remember(){
  undo.push({lanes:JSON.stringify(lanes),dirty});if(undo.length>40)undo.shift();redo=[];dirty=true
 }
@@ -81,7 +206,7 @@ function detect(replace=false){
 }
 function setSource(image,label){
  src=image;W=image.naturalWidth||image.width;H=image.naturalHeight||image.height;name=label
- undo=[];redo=[];drag=null;zoom=1;scale=1;opacity='auto';sense=50;showIds=true;detect();renderGel()
+ notes=[];caption='';undo=[];redo=[];drag=null;zoom=1;scale=1;opacity='auto';sense=50;showIds=true;detect();renderGel()
 }
 async function load(file){
  if(!file)return
@@ -100,7 +225,7 @@ function sort(){
 }
 function drawGel(c,exporting=false){
  const top=headerH(),margin=pad(),ctx=c.getContext('2d')
- ctx.save();ctx.scale(c.width/(W+2*margin),c.height/(H+top));ctx.clearRect(0,0,W,H)
+ ctx.save();ctx.scale(c.width/(W+2*margin),c.height/frameH());ctx.clearRect(0,0,W+margin*2,frameH());if(report){ctx.fillStyle="#fff";ctx.fillRect(0,0,W+margin*2,frameH())}
  ctx.translate(margin,top);ctx.drawImage(src,0,0,W,H)
  if(show||exporting){
   let pen=Math.max(.7,W/620),font=Math.max(7,Math.min(W*.022,...lanes.map(l=>l.w*.4)))
@@ -108,16 +233,16 @@ function drawGel(c,exporting=false){
   lanes.forEach((l,i)=>{
    const color=l.color||palette[i%palette.length]
    ctx.fillStyle=color;ctx.font='bold '+font+'px Arial'
-   const cap=l.label||String(i+1),tw=Math.min(ctx.measureText(cap).width+font*.5,l.w),cx=l.x+l.w/2
-   ctx.fillStyle='#101a30';ctx.fillRect(cx-tw/2,0,tw,font*1.36);ctx.fillStyle=color
-   ctx.fillText(cap,cx,font*.68,tw*.92)
+   paintHeader(ctx,l,i,font)
+   if(highlight){
    ctx.strokeStyle=color;ctx.lineWidth=pen*.8;ctx.setLineDash([pen*3,pen*2]);ctx.globalAlpha=.75
-   ctx.strokeRect(l.x,0,l.w,H);ctx.setLineDash([]);ctx.globalAlpha=1
+   ctx.strokeRect(l.x,0,l.w,H);ctx.setLineDash([]);ctx.globalAlpha=1}
    l.bands.forEach((b,j)=>{
     const col=b.color||color
     ctx.strokeStyle=col;ctx.lineWidth=pen;ctx.fillStyle=col+'26'
-    ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeRect(b.x,b.y,b.w,b.h)
-    if(showIds){
+    if(highlight){ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeRect(b.x,b.y,b.w,b.h)}
+    if(b.label&&b.side&&b.side!=='inline'){sideMark(ctx,b.side,b.y+b.h/2,b.label,font);return}
+    if(showIds||b.label){
      const size=Math.max(5,Math.min(font*.73,b.h*1.2)),str=b.label||String(j+1)
      ctx.font='bold '+size+'px Arial'
      let tw=Math.min(ctx.measureText(str).width+size*.5,Math.max(W*.044,8))
@@ -127,6 +252,11 @@ function drawGel(c,exporting=false){
     }
    })
   })
+  for(let note of notes)sideMark(ctx,note.side,H*note.pos/100,note.text,font)
+  if(report&&caption.trim()){
+   ctx.fillStyle='#172033';ctx.font=W*.028+'px Arial';ctx.textAlign='left'
+   caption.split('\n').slice(0,2).forEach((v,j)=>ctx.fillText(v,-margin*.86,H+W*(.032+j*.042),W+margin*1.7))
+  }
   if(!exporting&&sel){
    let b=sel.band||sel.lane,y=b.y??0,h=b.h??H
    ctx.strokeStyle='#fff';ctx.lineWidth=pen*1.5;ctx.strokeRect(b.x,y,b.w,h)
@@ -136,13 +266,13 @@ function drawGel(c,exporting=false){
  ctx.restore()
 }
 function repaint(){
- if(!G('view'))return
- const c=G('view'),f=Math.min(1.8,2400/Math.max(W+pad()*2,H+headerH()))
- c.width=Math.round((W+pad()*2)*f);c.height=Math.round((H+headerH())*f);c.style.width=zoom*100+'%';drawGel(c)
+ if(!G('view')||!src)return
+ const c=G('view'),f=Math.min(1.8,2400/Math.max(W+pad()*2,frameH()))
+ c.width=Math.round((W+pad()*2)*f);c.height=Math.round((frameH())*f);c.style.width=zoom*100+'%';drawGel(c)
 }
 function refresh(){
  if(!G('view'))return
- sort();repaint()
+ G("caption").disabled=G("angle").disabled=!report;sort();repaint();if(G("rows")&&G("rows").children.length!==Math.max(samples.length,lanes.length,1))syncRows();matchMessage()
  G('count').textContent=lanes.length+' '+L('泳道','lanes')+'  ·  '+lanes.reduce((a,b)=>a+b.bands.length,0)+' '+L('条带','bands')
  G('status').textContent=(!lanes.length?L('未检测到标记，可手动添加。','No marks found. Add lanes manually.'):dirty?L('已手动编辑','Manually edited'):L('自动初稿，导出前请核对','Automatic draft. Review before export.'))
  G('undo').disabled=!undo.length;G('redo').disabled=!redo.length
@@ -155,14 +285,15 @@ function refresh(){
  if(b){
   let i=lanes.indexOf(sel.lane),j=sel.lane.bands.indexOf(b)
   G('kind').textContent=L('泳道','Lane')+' '+(i+1)+(j<0?'':' · '+L('条带','Band')+' '+(j+1))
-  G('label').value=b.label||'';G('label').placeholder=String(j<0?i+1:j+1)
+  G('label').value=b.label||'';G('label').placeholder=j<0?(laneData(i)[0]||String(i+1)):String(j+1)
+  G('sideWrap').hidden=j<0;G('side').value=b.side||'inline'
   G('color').value=b.color||sel.lane.color||palette[i%palette.length]
  }
- G('size').textContent=(W+2*pad())*scale+' × '+(H+headerH())*scale+' px'
+ G('size').textContent=(W+2*pad())*scale+' × '+(frameH())*scale+' px'
 }
 function point(e){
  let r=G('view').getBoundingClientRect()
- return {x:(e.clientX-r.left)/r.width*(W+2*pad())-pad(),y:(e.clientY-r.top)/r.height*(H+headerH())-headerH()}
+ return {x:(e.clientX-r.left)/r.width*(W+2*pad())-pad(),y:(e.clientY-r.top)/r.height*(frameH())-headerH()}
 }
 function down(e){
  if(e.button!==0||drag||!show)return
@@ -172,7 +303,7 @@ function down(e){
   if(y>=0)for(let l of lanes)for(let b of l.bands)if(x>=b.x-tolerance&&x<=b.x+b.w+tolerance&&y>=b.y-tolerance&&y<=b.y+b.h+tolerance)hit={lane:l,band:b}
   if(!hit){let l=lanes.find(a=>x>=a.x-tolerance&&x<=a.x+a.w+tolerance);if(l)hit={lane:l}}
   sel=hit
-  if(!sel){refresh();return}
+  if(!sel||y<0||y>H){refresh();return}
  }else{
   x=clamp(x,0,W);y=clamp(y,0,H)
   remember()
@@ -233,7 +364,8 @@ function remove(){
  sel=null;refresh()
 }
 function download(){
- let w=(W+pad()*2)*scale,h=(H+headerH())*scale
+ if(dataCount()&&dataCount()!==lanes.length&&!confirm(L('数据与泳道数不一致。确认按当前顺序导出？','Sample and lane counts differ. Export in the current order?')))return
+ let w=(W+pad()*2)*scale,h=(frameH())*scale
  if(w*h>64000000||Math.max(w,h)>16384){alert(L('导出尺寸过大，请降低倍率或使用较小的图像。','Export too large. Reduce the scale or choose a smaller image.'));return}
  try{
   let c=canvas(w,h);drawGel(c,true)
@@ -248,7 +380,8 @@ function download(){
 
 function renderGel(){
  if(!src){
-  $('area').innerHTML='<section class="gelApp"><div class="gelTop"><h1>'+L('凝胶图像标注','Gel annotation')+'</h1></div><div id="gel-drop" class="emptyPlot">'+I('image-up')+'<h2>'+L('拖入原始凝胶图','Drop your gel image here')+'</h2><p>PNG · JPG · WebP</p><button class="btn primary" id="gel-open">'+I('upload')+L('打开图片','Open image')+'</button><input hidden type="file" accept="image/png,image/jpeg,image/webp" id="gel-upload"><p>'+L('仅在原图上叠加可编辑标记。图片在本机处理，刷新后清除。','Editable overlays on your original image. Local processing only. Reloading clears the image.')+'</p></div></section>'
+  $('area').innerHTML='<section class="gelApp"><div class="gelTop"><div><h1>'+L('凝胶图像标注','Gel annotation')+'</h1><small>'+L('先填样品信息，再导入原图。识别后可逐项修改。','Enter sample details, then open your image. Review labels after detection.')+'</small></div></div><div class="gelStart">'+dataPanel()+'<div id="gel-drop" class="emptyPlot">'+I('image-up')+'<h2>'+L('拖入原始凝胶图','Drop your gel image here')+'</h2><p>PNG · JPG · WebP</p><button class="btn primary" id="gel-open">'+I('upload')+L('打开图片','Open image')+'</button><input hidden type="file" accept="image/png,image/jpeg,image/webp" id="gel-upload"><p>'+L('仅在原图上叠加可编辑标记。图片在本机处理，刷新后清除。','Editable overlays on your original image. Local processing only. Reloading clears the image.')+'</p></div></div></section>'
+  bindData()
   G('open').onclick=()=>G('upload').click()
   G('upload').onchange=e=>{load(e.target.files[0]);e.target.value=''}
   G('drop').ondragover=e=>e.preventDefault()
@@ -261,14 +394,14 @@ function renderGel(){
  $('area').innerHTML='<section class="gelApp"><div class="gelTop"><div><h1>'+L('凝胶图像标注','Gel annotation')+'</h1><small>'+L('图片仅在本机处理，刷新页面后清除。','Images stay on this device and clear on reload.')+'</small></div><div class="actions">'+button('pick','upload',L('打开图片','Open image'),true)+'<input id="gel-file" type="file" accept="image/png,image/jpeg,image/webp" hidden></div></div>'+
  '<div class="gelLayout"><div class="gelLeft"><div class="gelBar">'+button('edit','mouse-pointer-2',L('选择','Select'))+button('lane','columns-3',L('加泳道','Add lane'))+button('band','rectangle-horizontal',L('加条带','Add band'))+button('undo','undo-2','')+button('redo','redo-2','')+'</div>'+
  '<div id="gel-stage"><canvas id="gel-view" aria-label="Gel image editor"></canvas></div><div class="gelBottom"><strong>'+esc(name)+'</strong><span>'+W+' × '+H+' px</span>'+select('zoom',[[1,L('适应','Fit')],[1.5,'150%'],[2,'200%'],[3,'300%']],zoom)+'</div><div class="meta" id="gel-help"></div>'+
- '<div class="gelChecks"><label><input type="checkbox" id="gel-overlay">'+L('显示标注','Show overlay')+'</label><label><input type="checkbox" id="gel-numbers">'+L('条带编号','Band IDs')+'</label></div></div>'+
+ '<div class="gelChecks"><label><input type="checkbox" id="gel-overlay">'+L('显示标注','Show overlay')+'</label><label><input type="checkbox" id="gel-numbers">'+L('条带编号','Band IDs')+'</label><label><input type="checkbox" id="gel-boxes">'+L('高亮框','Highlight boxes')+'</label></div>'+dataPanel()+'</div>'+
  '<aside><section><h2>'+I('scan-line')+L('自动识别','Detection')+'</h2><strong id="gel-count"></strong><small id="gel-status" role="status"></small>'+
  label('polarity',L('条带明暗','Band polarity'),select('polarity',[['auto',L('自动','Automatic')],['1',L('暗底亮带','Bright on dark')],['-1',L('亮底暗带','Dark on light')]],opacity))+
  label('sense',L('灵敏度','Sensitivity')+' · <output id="gel-level">'+sense+'</output>','<input type="range" min="0" max="100" id="gel-sense" value="'+sense+'">')+button('run','scan',L('重新识别','Detect again'))+'</section>'+
- '<section id="gel-selected" hidden><h2 id="gel-kind"></h2><div class="gelEdit">'+label('label',L('编号或名称','Label'),'<input id="gel-label" maxlength="18" autocomplete="off">')+'<input type="color" aria-label="Highlight color" id="gel-color"></div>'+button('delete','trash-2',L('删除所选','Delete selection'))+'</section>'+
- '<section><h2>'+I('download')+L('导出标注图','Export')+'</h2>'+select('scale',[[1,L('原始像素','Native resolution')],[2,'2×'],[3,'3×']],scale)+'<small id="gel-size"></small>'+button('export','download',L('下载 PNG','Save PNG'),true)+'</section></aside></div>'+
- '<div class="gelNote">'+L('仅用于图像标注。每个泳道从上到下独立编号。弱带、拖尾、倾斜和背景不均可能导致漏检或误检。导出时只在原图内叠加标注，不添加边距，放大不会增加原图细节。','For visual annotation only. Bands are numbered from top to bottom within each lane. Faint marks, smears, tilt and uneven backgrounds can cause errors. Annotations stay within the original frame. Upscaling does not recover detail.')+'</div></section>'
- G('pick').onclick=()=>G('file').click();G('file').onchange=e=>load(e.target.files[0])
+ '<section id="gel-selected" hidden><h2 id="gel-kind"></h2><div class="gelEdit">'+label('label',L('编号或名称','Label'),'<input id="gel-label" maxlength="50" autocomplete="off">')+'<input type="color" aria-label="Highlight color" id="gel-color"></div><label id="gel-sideWrap">'+L('标签位置','Label position')+select('side',[['inline',L('条带旁','By band')],['left',L('左侧','Left')],['right',L('右侧','Right')]],'inline')+'</label>'+button('delete','trash-2',L('删除所选','Delete selection'))+'</section>'+
+ reportControls()+'<section><h2>'+I('download')+L('导出标注图','Export')+'</h2>'+select('scale',[[1,L('原始像素','Native resolution')],[2,'2×'],[3,'3×']],scale)+'<small id="gel-size"></small>'+button('export','download',L('下载 PNG','Save PNG'),true)+'</section></aside></div>'+
+ '<div class="gelNote">'+L('仅用于图像标注。每个泳道从上到下独立编号。弱带、拖尾、倾斜和背景不均可能导致漏检或误检。图版模式在原图外增加标签留白，原图模式保持画幅，放大不会增加原图细节。','For visual annotation only. Bands are numbered from top to bottom within each lane. Faint marks, smears, tilt and uneven backgrounds can cause errors. Figure mode adds white margins for labels. Original frame keeps the image dimensions. Upscaling does not recover detail.')+'</div></section>'
+ G('pick').onclick=()=>G('file').click();G('file').onchange=e=>load(e.target.files[0]);bindFigure()
 
  G('stage').ondragover=e=>{e.preventDefault();G('stage').classList.add('dropping')}
  G('stage').ondragleave=()=>G('stage').classList.remove('dropping')
@@ -292,4 +425,5 @@ function renderGel(){
 }
 return {render:renderGel}
 })()
+
 
