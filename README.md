@@ -1,28 +1,81 @@
-# LabFold 科学计算工具箱
+# LabFold · 科学计算工具箱 · Scientific Toolkit
 
-双语静态网站，提供生命科学、统计学与数据科学计算、单位换算和学习模板。打开 index.html 即可本地使用。浏览器需要启用 JavaScript。
+[打开网站 · Open LabFold](https://yzhang2992.github.io/LabFold/) · [单位换算 · Unit converter](https://yzhang2992.github.io/LabFold/#tool-195) · [中文](#中文) · [English](#english)
 
-## GitHub Pages
+## 中文
 
-把本目录中的文件放在 main 分支的根目录，确保 index.html 位于仓库顶层。在 Settings → Pages 中选择 Deploy from a branch，选择 main 与 /(root)，保存后等待部署完成。
+LabFold 是面向生命科学、统计学和数据科学课程的中英双语工具箱。你可以用中文或英文搜索公式，切换输入和输出单位，或将表格数据导入支持批量分析的工具。点击网站右上角的 **EN** 即可切换到英文。
 
-## 单位与计算
+### 试一试溶液稀释
 
-- 选择输入单位时，数字保持原样，按新单位解释。切换输出单位会换算同一结果。
-- 反求时，在待求参数旁指定答案单位，并在上方指定已知结果的单位。数值法只寻找一个正实根。请核对物理意义。
-- 换算器可独立使用。质量浓度与摩尔浓度互换时，必须输入溶质的摩尔质量。绝对温度与温差分开处理。
-- 自测示例：58.44 mg ÷ (58.44 g/mol × 100 mL) = 10 mM。1 M 原液 500 μL 稀释至 100 mM，最终体积 5 mL。
-- 公式与统计方法仅供课程练习，使用前核对单位、取值范围与模型假设。部分项目是需在外部环境运行的代码模板。
+打开[溶液稀释计算器](https://yzhang2992.github.io/LabFold/#tool-0)，输入下表中的数值并选择对应单位。
 
-## 数据处理
+| 参数 | 数值 | 单位 |
+| --- | ---: | --- |
+| 原液浓度 C₁ | 1 | M |
+| 原液体积 V₁ | 500 | μL |
+| 目标浓度 C₂ | 100 | mM |
 
-计算及表格解析在浏览器内执行。项目未设置分析追踪、账号系统或服务器端数据库。网站托管服务可能保留访问日志。收藏和历史保存在当前浏览器的 localStorage 中，历史最多 40 项，可能包括输入数据。共用电脑使用后请清空历史。分享工具链接不含计算输入。离线使用时，分享按钮仅返回工具标识。
+根据 **C₁V₁ = C₂V₂**，最终体积为 **5 mL**。把输出单位改成 μL，结果会显示 **5000 μL**。这里的 V₂ 是稀释后的总体积。
 
-## 文件
+### 单位与求解
 
-- index.html 和 style.css 包含页面与样式
-- tools.js 包含科学公式与数据分析
-- units.js 包含单位表、输入组件和独立换算器
-- app.js 负责界面、反求和文件导入导出
-- math.js、jstat.js、icons.js 和 xlsx.js 是本地第三方库。许可证见 THIRD_PARTY_NOTICES.txt
+- **输入单位**改变数字的含义。把 1 M 切换成 mM，输入值会变成 1 mM。**输出单位**只改变同一结果的表示方式。
+- **反求未知量**时，在「求解目标」中选择变量，在该变量旁指定答案单位，再为已知结果选择单位并输入数值。数值法只寻找一个正实根，请核对其物理意义。
+- **独立换算器**支持质量、体积、浓度、能量等物理量。质量浓度与摩尔浓度互换需要溶质的摩尔质量。绝对温度和温差分别换算，例如 25 °C 对应 298.15 K，而升温 25 °C 对应升温 25 K。
 
+### 数据分析与隐私
+
+支持表格导入的工具会读取 CSV 或 Excel 第一张工作表的前几列，每列代表一组数据。结果可复制或导出为 CSV、Excel。标有「学习模板」的代码需要在相应的外部环境中运行。用于课程练习时，请核对单位、取值范围和统计假设。
+
+计算和表格解析都在浏览器内完成。LabFold 没有账号系统、分析追踪或服务器端数据库。托管服务可能保留访问日志。收藏和最近 40 条历史记录保存在当前浏览器的 `localStorage` 中，可能包含输入数据。使用共用电脑后，请清空历史记录。分享工具链接不会附带输入数据。
+
+### 本地运行与部署
+
+1. 下载并解压源码，使用已启用 JavaScript 的浏览器打开 `index.html`。无需安装依赖或启动服务器。
+2. 如需自行部署，将网站文件放在 GitHub 仓库的 `main` 分支根目录，确保 `index.html` 位于顶层。
+3. 进入 **Settings → Pages**，选择 **Deploy from a branch**，设置 `main` 和 `/ (root)`，保存并等待发布完成。
+
+## English
+
+LabFold is a bilingual toolkit for life science, statistics, and data science courses. Search in English or Chinese, select input and output units, or import spreadsheet columns into tools that support batch analysis. Use the language button in the upper-right corner to switch languages.
+
+### Try a dilution calculation
+
+Open the [solution dilution calculator](https://yzhang2992.github.io/LabFold/#tool-0) and enter these values with their units.
+
+| Parameter | Value | Unit |
+| --- | ---: | --- |
+| Stock concentration C₁ | 1 | M |
+| Stock volume V₁ | 500 | μL |
+| Target concentration C₂ | 100 | mM |
+
+Using **C₁V₁ = C₂V₂**, the final volume is **5 mL**. Switch the output unit to μL to display **5000 μL**. V₂ represents the total volume after dilution.
+
+### Units and solving for an unknown
+
+- **Input units** change how the calculator interprets a number. Switching the input unit from M to mM leaves the number 1 in place, so the input becomes 1 mM. **Output units** change how the same result is displayed.
+- **To solve for a variable**, choose it under **Solve for**. Select the answer unit beside that variable, then choose the known result’s unit and enter its value. The numerical solver looks for one positive real root. Check that it makes physical sense.
+- **The standalone converter** covers mass, volume, concentration, energy, and other quantities. Converting between mass concentration and molarity requires the solute’s molar mass. Temperature and temperature differences have separate modes. For example, 25 °C equals 298.15 K, while a rise of 25 °C equals a rise of 25 K.
+
+### Data analysis and privacy
+
+Tools with file import read the first columns of a CSV file or the first Excel worksheet, using one column per series. Copy results or export them as CSV or Excel files. Code examples marked **Guide** require a separate runtime. For coursework, check units, input ranges, and statistical assumptions.
+
+Calculations and spreadsheet parsing run in your browser. LabFold has no account system, analytics tracking, or server-side database. The hosting provider may retain access logs. Favorites and up to 40 history entries are stored in your browser’s `localStorage` and may include input data. Clear your history after using a shared computer. Shared tool links exclude your inputs.
+
+### Run locally or deploy
+
+1. Download and extract the source files. Open `index.html` in a browser with JavaScript enabled. No installation or local server is required.
+2. To deploy your own copy, place the website files at the root of the `main` branch in a GitHub repository. Keep `index.html` at the top level.
+3. In **Settings → Pages**, select **Deploy from a branch**, choose `main` and `/ (root)`, save, and wait for deployment.
+
+## 项目文件 · Project files
+
+| 文件 / File | 用途 | Purpose |
+| --- | --- | --- |
+| [index.html](index.html) · [style.css](style.css) | 页面结构与样式 | Page layout and styling |
+| [tools.js](tools.js) | 公式、统计分析与学习模板 | Formulas, statistical analysis, and guides |
+| [units.js](units.js) | 单位表、选择器与换算器 | Unit definitions, selectors, and conversion |
+| [app.js](app.js) | 界面交互、反求与文件导入导出 | Interface, numerical solver, and file import/export |
+| [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) | 第三方库许可说明 | Licenses for math.js, jStat, Lucide, and SheetJS |
