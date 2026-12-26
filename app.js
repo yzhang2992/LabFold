@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),I=i=>'<i data-lucide="'+i+'"></i>',draw=()=>lucide.createIcons(),saved=k=>JSON.parse(localStorage.getItem('lf'+k)||'[]'),save=(k,x)=>localStorage.setItem('lf'+k,JSON.stringify(x))
 let en=localStorage.lang==='en',L=(a,b)=>en?b:a===b?a:a+' / '+b,tr=s=>L(...s.split('|')),favs=saved('fav'),hist=saved('hist'),catId=0,list=false,page='home',dlg=$('modal'),last,prec=6
-const cols=['#315fee #e8efff','#069978 #ddf8f0','#8052dc #f0eaff','#e47c23 #fff0df','#ce4c85 #ffe7f2','#128eb6 #def5fc'],icons=['layers','flask-conical','microscope','dna','chart-column','binary','waypoints','square-radical','heart-pulse'],popular=['溶液稀释','描述性统计','序列组成','科学计算器','摩尔浓度','线性回归','缓冲液 pH','单位换算','酶反应速率','微生物多样性','基因表达倍数','混淆矩阵'].map(n=>db.findIndex(t=>t.n==n))
+const cols=['#315fee #e8efff','#069978 #ddf8f0','#8052dc #f0eaff','#e47c23 #fff0df','#ce4c85 #ffe7f2','#128eb6 #def5fc'],icons=['layers','flask-conical','microscope','dna','chart-column','binary','waypoints','square-radical','heart-pulse','orbit','activity','thermometer'],popular=['溶液稀释','描述性统计','序列组成','科学计算器','摩尔浓度','线性回归','缓冲液 pH','单位换算','酶反应速率','微生物多样性','基因表达倍数','混淆矩阵'].map(n=>db.findIndex(t=>t.n==n))
 function switchLanguage(mode){
  en=mode;localStorage.lang=en?'en':'bi';header()
 }
@@ -40,7 +40,7 @@ function resultKey(k){
 function historyLine(line){if(!en)return line;return line.replace(/^(.+?) = /,(_,k)=>resultKey(k.replace(/^结果$/,'Result'))+' = ')}
 function subtitle(t){return en?cats[t.c].split('|')[1]:t.e}
 const pretty={'Solution Dilution':'C₁ V₁ = C₂ V₂','Molarity':'C = m / (M · V)','Henderson–Hasselbalch':'pH = pKₐ + log₁₀(A / HA)','Michaelis–Menten':'v = Vₘₐₓ [S] / (Kₘ + [S])','Beer–Lambert Law':'A = ε · l · c','Relative expression':'2 ⁻ΔΔCt'}
-const display=t=>en&&notes.has(t.e)?'SciPy · '+notes.get(t.e):en&&t.e==='Choosing a statistical test'?'Data type · Groups · Pairing · Assumptions':pretty[t.e]||t.f.replaceAll('*',' · ').replaceAll('/',' / '),star=i=>'<button class="star '+(favs.includes(i)?'on':'')+'" aria-label="'+L('收藏','Favorite')+'" onclick="event.stopPropagation();favorite('+i+')">'+I('star')+'</button>'
+const display=t=>t.topic?t.f.replaceAll('*',' · ').replace(/\bpi\b/g,'π').replaceAll('sqrt(','√(').replaceAll('log(','ln('):en&&notes.has(t.e)?'SciPy · '+notes.get(t.e):en&&t.e==='Choosing a statistical test'?'Data type · Groups · Pairing · Assumptions':pretty[t.e]||t.f.replaceAll('*',' · ').replaceAll('/',' / '),star=i=>'<button class="star '+(favs.includes(i)?'on':'')+'" aria-label="'+L('收藏','Favorite')+'" onclick="event.stopPropagation();favorite('+i+')">'+I('star')+'</button>'
 function favorite(i){favs=favs.includes(i)?favs.filter(x=>x!==i):[i,...favs];save('fav',favs);render();if(dlg.open){$('fs').innerHTML=star(i);draw()}}
 function header(){
 document.documentElement.lang=en?'en':'zh-Hans'
@@ -59,7 +59,7 @@ if(page==='gel'){gel.render();return}
 let term=$('search').value.trim().toLowerCase()
 $('filters').innerHTML=cats.map((s,i)=>'<button class="'+(i==catId?'on':'')+'" onclick="filterTo('+i+')">'+I(icons[i])+(i?tr(s):L('全部','All'))+'</button>').join('')
 let home=page=='home'&&!term&&!catId,entries=(page=='fav'?favs:page=='history'?hist.map(h=>h.i):db.map((_,i)=>i)).map((i,j)=>[i,j]).filter(([i])=>{let t=db[i];return t&&(!catId||t.c==catId)&&term.split(/\s+/).every(q=>(t.n+' '+t.e+' '+t.f+' '+t.hint+' '+cats[t.c]).toLowerCase().includes(q))})
-function section(title,ic,items,controls=true){return '<div class="row section"><h2>'+I(ic)+esc(title)+'</h2>'+(page=='history'&&items.length?'<button onclick="hist=[];save(\'hist\',hist);render()">'+L('清空记录','Clear history')+'</button>':controls?'<div class="switch">'+['layout-grid','list'].map((x,i)=>'<button aria-label="'+x+'" class="'+(i==+list?'on':'')+'" onclick="list='+!!i+';render()">'+I(x)+'</button>').join('')+'</div>':'')+'</div><div class="grid '+(list?'list':'')+'">'+(items.length?items.map(([i,j],idx)=>{let t=db[i],[c,b]=cols[(home&&controls?idx:[0,0,1,2,3,5,4,0,1][t.c])%6].split(' '),h=page=='history'?hist[j]:null;return '<article class="card" tabindex="0" onkeydown="if(event.target===this&&event.key===\'Enter\')this.click()" onclick="openTool('+i+','+(h?j:-1)+')"><div class="row"><div class="badge" style="--color:'+c+';--tint:'+b+'">'+I(t.ic)+'</div>'+star(i)+'</div><div><h3>'+esc(en?t.e:t.n)+'</h3><small>'+esc(t.code?(en?'Guide · ':'学习模板 · ')+subtitle(t):h?new Date(h.time).toLocaleString(en?'en-US':'zh-CN'):subtitle(t))+'</small></div><div class="formula">'+esc(h?historyLine(h.result):display(t))+'</div></article>'}).join(''):'<p>'+L('这里还没有工具。','No tools here yet.')+'</p>')+'</div>'}
+function section(title,ic,items,controls=true){return '<div class="row section"><h2>'+I(ic)+esc(title)+'</h2>'+(page=='history'&&items.length?'<button onclick="hist=[];save(\'hist\',hist);render()">'+L('清空记录','Clear history')+'</button>':controls?'<div class="switch">'+['layout-grid','list'].map((x,i)=>'<button aria-label="'+x+'" class="'+(i==+list?'on':'')+'" onclick="list='+!!i+';render()">'+I(x)+'</button>').join('')+'</div>':'')+'</div><div class="grid '+(list?'list':'')+'">'+(items.length?items.map(([i,j],idx)=>{let t=db[i],[c,b]=cols[(home&&controls?idx:[0,0,1,2,3,5,4,0,1,0,1,2][t.c])%6].split(' '),h=page=='history'?hist[j]:null;return '<article class="card" tabindex="0" onkeydown="if(event.target===this&&event.key===\'Enter\')this.click()" onclick="openTool('+i+','+(h?j:-1)+')"><div class="row"><div class="badge" style="--color:'+c+';--tint:'+b+'">'+I(t.ic)+'</div>'+star(i)+'</div><div><h3>'+esc(en?t.e:t.n)+'</h3><small>'+esc(t.code?(en?'Guide · ':'学习模板 · ')+subtitle(t):h?new Date(h.time).toLocaleString(en?'en-US':'zh-CN'):subtitle(t))+'</small></div><div class="formula">'+esc(h?historyLine(h.result):display(t))+'</div></article>'}).join(''):'<p>'+L('这里还没有工具。','No tools here yet.')+'</p>')+'</div>'}
 $('area').innerHTML=section(page=='fav'?L('我的收藏','Saved'):page=='history'?L('历史记录','History'):page=='book'?L('公式手册','Formula library'):term?L('搜索结果','Results'):catId?tr(cats[catId]):L('全部工具与模板','Tools and guides'),icons[catId],entries,!home)
 
 
@@ -116,7 +116,7 @@ if(unitIndex.has(t.base)){
  finalUnit=conversionLine(v,t.base,output)
 }else out={[t.u||L('结果','Result')]:v}}
 
-let bind=t.a.map(([k])=>k+' = '+format(scope[k])).join('\n')
+if(t.valid)fmtCheck(t.valid(scope));let bind=t.a.map(([k])=>k+' = '+format(scope[k])).join('\n')
 steps=notes+t.f+'\n= '+t.f.replace(/[A-Za-z][A-Za-z0-9]*/g,k=>Object.hasOwn(scope,k)?'('+format(scope[k])+')':k)+'\n= '+format(val())+' '+(t.base||'')+'\n'+(finalUnit||'')
 codes='LaTeX\n'+math.parse(t.f).toTex()+'\n\nPython\nfrom math import *\n'+bind+'\nprint('+t.f.replaceAll('^','**').replaceAll('combinations','comb')+')\n\nR\n'+bind+'\nprint('+t.f.replaceAll('ceil(','ceiling(').replaceAll('combinations','choose')+')'
 }
