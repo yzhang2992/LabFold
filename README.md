@@ -6,7 +6,7 @@
 
 [物理学](https://yzhang2992.github.io/LabFold/#physics)、[生物物理](https://yzhang2992.github.io/LabFold/#biophysics) 和 [物理生物化学](https://yzhang2992.github.io/LabFold/#physchem) 共用已有的单位换算、收藏和历史记录。选择输入单位后填写数值，计算器将其折算到公式单位。角度默认弧度。反求只尝试一个正根，注意检查模型假设。
 
-[有机光谱](https://yzhang2992.github.io/LabFold/#spectra) 支持 IR、氢谱、碳谱、MS、UV–Vis、Raman。选择连续 XY、峰表或图片/PDF。图片请确认绘图区及左右线性刻度，点击添加峰、拖动标签、点表格行编辑。连续谱使用局部突出度，积分可能重叠。切换谱种后可到候选物对照查看 18 种教学化合物的特征区间。仅供筛查，无法确认身份。当前光谱仅在页面内存中，刷新前请导出。
+[有机光谱](https://yzhang2992.github.io/LabFold/#spectra) 支持 IR、氢谱、碳谱、MS、UV–Vis、Raman。选择连续 XY、峰表或图片/PDF。HPLC 或 GC 请选择色谱图。多个绘图区可逐张选择。两端留空时仅按像素识峰，填写横轴线性刻度后重新识峰才能读取实际峰位，点击添加峰、拖动标签、点表格行编辑。连续谱使用局部突出度，积分可能重叠。切换谱种后可到候选物对照查看 18 种教学化合物的特征区间。仅供筛查，无法确认身份。当前光谱仅在页面内存中，刷新前请导出。
 
 首页按八个分区组织，搜索可直达具体工具。数据与统计支持清洗、检验、建模和表格，一次导入即可切换到科研绘图。实验图像支持在原图标注、组图和按坐标轴取点。科学计算收纳学科计算器、化学与方程。写作与学习包含引用、报告、成绩和编程。我的空间集中管理项目、笔记、计时、收藏和历史。
 
@@ -62,7 +62,7 @@ LabFold 是面向生命科学、统计学和数据科学课程的中英双语工
 
 [Physics](https://yzhang2992.github.io/LabFold/#physics), [Biophysics](https://yzhang2992.github.io/LabFold/#biophysics) and [Physical biochemistry](https://yzhang2992.github.io/LabFold/#physchem) share the unit converter, favorites and history. Set input units before entering values. Equations use radians. Inverse solving seeks one positive root. Check assumptions before interpreting results.
 
-[Organic spectra](https://yzhang2992.github.io/LabFold/#spectra) covers IR, proton and carbon NMR, MS, UV–Vis and Raman. Choose an XY trace, peak list or image/PDF. Confirm image bounds and linear X endpoints. Click to add peaks, drag labels and select table rows to edit. Peak picking uses local prominence. Areas can overlap. Switch modes to compare spectra against 18 illustrative compound profiles. These are teaching hypotheses only. Export before reloading the page.
+[Organic spectra](https://yzhang2992.github.io/LabFold/#spectra) covers IR, proton and carbon NMR, MS, UV–Vis and Raman. Choose an XY trace, peak list or image/PDF. Use Chromatogram for HPLC or GC. Select a single plot. Blank endpoints give pixel positions only. Enter linear X endpoints and rerun for calibrated values. Click to add peaks, drag labels and select table rows to edit. Peak picking uses local prominence. Areas can overlap. Switch modes to compare spectra against 18 illustrative compound profiles. These are teaching hypotheses only. Export before reloading the page.
 
 Eight sections group related tools. Use search or open [Statistics](https://yzhang2992.github.io/LabFold/#stats), [Graph maker](https://yzhang2992.github.io/LabFold/#graph), [Figure panels](https://yzhang2992.github.io/LabFold/#panels) or [Digitizer](https://yzhang2992.github.io/LabFold/#digitize). Move a table between cleaning, statistics, modeling and plotting. Calculators, chemistry and equations share one section. Academic tools cover citations, reports, grades and code. Workspace groups projects, notes, timers, favorites and history.
 
