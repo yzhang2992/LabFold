@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LabFold · 科学计算工具箱</title><link rel="stylesheet" href="style.css"><body>
+<header><div><a class="brand" href="#home"><svg width="38" height="38" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#325ffa"/><path d="M14 8h12m-9 1v9L9 29q-1 3 3 3h16q4 0 3-3l-8-11V9M14 24q3-3 7 0t6 0" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="29" cy="13" r="2" fill="#8af9ec"/></svg>LabFold</a><nav id="nav"></nav><div id="prefs"></div></div></header>
+<main><section class="hero">
+<svg class="art" viewBox="0 0 540 240" fill="none" aria-hidden="true">
+<defs><pattern id="paper" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#7395f6" opacity=".2"/></pattern>
+<linearGradient id="glass"><stop stop-color="#a1bcff"/><stop offset=".2" stop-color="#f9ffff"/><stop offset=".55" stop-color="#d5e6ff"/><stop offset="1" stop-color="#8cafff"/></linearGradient>
+<linearGradient id="blue" x2=".3" y2="1"><stop stop-color="#5edfff"/><stop offset=".6" stop-color="#4282ff"/><stop offset="1" stop-color="#244bdd"/></linearGradient>
+<radialGradient id="ball" cx=".3" cy=".2" r=".8"><stop stop-color="white"/><stop offset=".35" stop-color="#9ce5ff"/><stop offset="1" stop-color="#3a69fc"/></radialGradient>
+<radialGradient id="vio" cx=".3" cy=".2" r=".8"><stop stop-color="white"/><stop offset=".4" stop-color="#ccbfff"/><stop offset="1" stop-color="#784bec"/></radialGradient>
+</defs>
+<path fill="url(#paper)" d="M65 0h475v240H65z"/>
+<g stroke="#7396ff" stroke-width="1.5"><path d="M50 156h125M72 177V72" opacity=".6"/><path d="M72 155C112 155 105 85 129 85S146 155 186 155" stroke-width="2.5"/><path d="M129 85v71M110 112v44m40-44v44" stroke-dasharray="4 4"/><path d="M451 38l26 15v30l-26 15-26-15V53zM477 83l26 15m-78-15-23 14M477 53l22-12M431 57v22m22 12 18-11" opacity=".75"/><path d="M170 46h14m-7-7v14M478 155h16m-8-8v16M84 44h10m-5-5v10" stroke-width="3"/></g>
+<ellipse cx="300" cy="207" rx="162" ry="13" fill="#829ffe" opacity=".22"/>
+<g transform="rotate(26 366 119)" stroke="#405cc5" stroke-width="2.5"><path d="M347 36h40v145a20 20 0 0 1-40 0z" fill="url(#glass)"/><rect x="341" y="28" width="52" height="12" rx="6" fill="#e8f7ff"/><path d="M352 92q9-6 19 0t11 0v89a15 15 0 0 1-30 0z" fill="#39caba" stroke="none"/><path d="M386 58h-15m15 14h-9m9 14h-15m15 14h-9m9 14h-15"/><path d="M356 50v120" stroke="white" opacity=".8"/></g>
+<g stroke="#3856bb" stroke-width="2.6" stroke-linejoin="round"><path d="M239 45v51l-58 92q-9 18 15 18h131q23 0 14-18l-58-92V45z" fill="url(#glass)"/><rect x="231" y="34" width="60" height="14" rx="7" fill="url(#glass)"/><path d="M226 130c38-15 55 15 73 0l35 58q5 10-9 10H198q-13 0-7-11z" fill="url(#blue)" stroke="none"/><path d="M226 130c38-15 55 15 73 0-18 19-58-4-73 0" fill="#9af6ff" stroke="none"/><path d="M247 56v43l-48 79" stroke="white" stroke-width="6" stroke-linecap="round"/><path d="M282 103h-16m23 13h-10m27 27h-15m23 13h-10m19 14h-15" stroke="#3952b9"/></g>
+<g fill="#fff" opacity=".74"><circle cx="246" cy="150" r="6"/><circle cx="272" cy="177" r="4"/><circle cx="254" cy="115" r="4"/><circle cx="223" cy="180" r="3"/></g>
+<g stroke="#6179de" stroke-width="6"><path d="M130 204l36-31 42 15m-42-15-7-39M364 190l47-25 34 30m-34-30 12-43"/></g>
+<g fill="url(#ball)"><circle cx="130" cy="204" r="12"/><circle cx="208" cy="188" r="14"/><circle cx="159" cy="134" r="10"/><circle cx="411" cy="165" r="21"/><circle cx="423" cy="122" r="11"/><circle cx="318" cy="64" r="8"/></g>
+<g fill="url(#vio)"><circle cx="166" cy="173" r="19"/><circle cx="364" cy="190" r="13"/><circle cx="445" cy="195" r="14"/><circle cx="207" cy="76" r="7"/></g></svg>
+<div class="intro"><h1 id="heading"></h1><p id="desc"></p><div class="search"><i data-lucide="search"></i><input id="search" autocomplete="off"><button id="slash">/</button></div></div></section>
+<div id="filters"></div><div id="area"></div><footer>LabFold · 仅供课程学习，请核对单位、输入范围和模型假设。历史记录保存在本机。<br>For coursework. Check units, domains and assumptions. History stays on this device.<br>math.js · jStat · SheetJS · Lucide</footer></main>
+<dialog id="modal"></dialog><div id="toast"></div>
+<script src="icons.js"></script><script src="math.js"></script><script src="jstat.js"></script><script src="xlsx.js"></script><script src="tools.js"></script><script src="units.js"></script><script src="app.js"></script></body></html>
