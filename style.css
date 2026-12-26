@@ -4,3 +4,41 @@ main{padding:30px 0 70px}.hero{background:linear-gradient(105deg,var(--soft),var
 @media(max-width:820px){header>div{flex-wrap:wrap;height:auto;padding-top:12px}nav{order:3;width:100%;justify-content:space-between;height:48px;font-size:14px;gap:4px}.grid:not(.list){grid-template-columns:repeat(2,minmax(0,1fr))}.art{opacity:.8;width:39%}.intro{width:70%;padding:24px}.hero p{font-size:14px}.grid{gap:12px}.card{padding:15px}}
 @media(max-width:580px){.art{width:42%;top:-8px;height:110px;right:-12px}.intro{width:100%;padding:21px 15px}.intro p{width:65%;margin:6px 0 14px}.intro h1{font-size:24px;max-width:68%}.search{padding:0 10px;gap:7px}.search input{font-size:14px;padding:12px 0}main{padding-top:16px}nav svg.lucide{display:none}#filters{padding:16px 0 5px}.section{margin:15px 0}h2{font-size:19px}.card{padding:13px}.badge{width:39px;height:39px}.card h3{font-size:16px}.card small{font-size:13px}.formula{font-size:16px}.list .formula{display:none}.list .card{gap:12px}dialog{padding:16px}.btn{padding:9px 11px}.brand{font-size:22px}}
 footer{color:var(--sub);margin:45px 0;font-size:14px} .card{min-width:0}.grid .card small{line-height:1.5}.solveRow,.convertgrid,.measure{display:flex;gap:10px;align-items:end}.solveRow label,.convertgrid label{flex:1}.measure input,.measure select{min-width:0}.measure input{flex:1}.measure select{width:auto;max-width:54%;font-size:14px;height:46px;color:var(--blue);background-color:var(--soft)}.fields:has(.unit){grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}.convertgrid{margin:14px 0}.convertgrid button{height:46px}.convertgrid select{font-size:17px}#bridge label{margin-bottom:12px}nav{gap:clamp(12px,2vw,30px)}@media(max-width:950px){nav{font-size:14px;gap:12px}nav svg.lucide{display:none}}@media(max-width:520px){nav{overflow:auto;white-space:nowrap;gap:14px}nav a{flex:none}.measure input{flex:1}.measure select{width:42%}}
+
+#prefs .modes{display:flex;background:var(--bg);padding:3px;border:1px solid var(--line);border-radius:10px}
+#prefs .modes button{border:0;padding:6px 11px;border-radius:7px;white-space:nowrap;color:var(--sub);font-size:14px}
+#prefs .modes button[aria-pressed=true]{background:var(--paper);color:var(--blue);font-weight:600;box-shadow:0 1px 4px #14286520}
+header>div{gap:3%}nav a{white-space:nowrap}
+html[lang=zh-Hans] nav a{font-size:14px;gap:6px}
+html[lang=zh-Hans] nav{gap:18px}
+html[lang=zh-Hans] h1{font-size:clamp(23px,2.4vw,32px);letter-spacing:0}
+#filters{flex-wrap:wrap;gap:8px}
+#filters button{flex:0 0 auto}
+#modal .actions button{white-space:normal}
+#modal .actions{align-items:end}
+#modal .convertgrid label,#modal .solveRow label{min-width:0}
+#modal .unit{min-width:0}
+#modal .actions input{max-width:100%}
+@media(max-width:1290px){
+html[lang=zh-Hans] header>div{flex-wrap:wrap;height:auto;padding-top:12px}
+html[lang=zh-Hans] nav{order:3;width:100%;justify-content:space-between;height:48px;overflow:auto}
+}
+@media(max-width:960px){
+header>div{flex-wrap:wrap;height:auto;padding-top:12px}
+nav{order:3;width:100%;justify-content:space-between;height:48px;overflow:auto}
+#filters{flex-wrap:nowrap}
+html[lang=zh-Hans] .intro{width:65%}
+}
+@media(max-width:580px){
+#prefs{gap:6px}#prefs>button:last-child{padding-left:5px;border:none}
+#prefs .modes button{padding:5px 7px;font-size:13px}
+html[lang=zh-Hans] .intro{width:100%}
+html[lang=zh-Hans] .intro p{width:100%}
+html[lang=zh-Hans] .art{height:94px}
+html[lang=zh-Hans] h2{font-size:17px;line-height:1.35}
+#filters button{padding:8px 12px}
+.brand{font-size:20px;gap:5px}.brand svg{width:30px}
+nav a{flex:none}
+}
+
+span.btn:has(.filePick){position:relative;text-align:center;color:var(--blue)}.filePick{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;height:100%}span.btn:focus-within{outline:2px solid var(--blue)}
